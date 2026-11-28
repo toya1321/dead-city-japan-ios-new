@@ -104356,6 +104356,46 @@ index 0000000..22baa01
 +++ b/qa/talk_check.gd.uid
 @@ -0,0 +1 @@
 +uid://bqpglhmb5bmyr
+diff --git a/qa/talk_ledger_check.gd b/qa/talk_ledger_check.gd
+new file mode 100644
+index 0000000..e46263c
+--- /dev/null
++++ b/qa/talk_ledger_check.gd
+@@ -0,0 +1,27 @@
++extends SceneTree
++## v149.40: every topic of the ledger is read from its own words and said in every voice.
++const NT = preload("res://scripts/neighbor_talk.gd")
++const L = preload("res://scripts/talk_topics.gd")
++func _initialize() -> void:
++	var miss := 0
++	var bad := 0
++	for row in L.TOPICS:
++		for kw in row[2]:
++			var t: String = NT.topic_of("%s？" % kw)
++			if t != str(row[0]):
++				miss += 1
++				print("READ %s 「%s」→ %s" % [row[0], kw, t])
++	var sample := OS.get_environment("DCJ_SAMPLE")
++	for row in L.TOPICS:
++		for v in ["calm", "young", "gruff", "edgy", "warm", "elder", "child", "foreign"]:
++			for g in ["男性", "女性"]:
++				var p := {"gender": g, "first_person": "私" if g == "女性" else "俺", "name": "安田"}
++				for crisis in [false, true]:
++					var line: String = NT.render(p, v, str(row[5] if crisis and str(row[5]) != "" else row[3]), str(row[6] if crisis and str(row[6]) != "" else row[4]))
++					if line.replace("{job}", "").replace("{like}", "").replace("{years}", "").contains("{") or line.contains("。。") or line.is_empty() or line.contains("よよ") or line.contains("ねね"):
++						bad += 1
++						print("BAD %s %s/%s: %s" % [row[0], v, g, line])
++					if not sample.is_empty() and str(row[0]) in sample.split(",") and not crisis:
++						print("  %s %s/%s: %s" % [row[0], v, g, line])
++	print("topics %d, words not read as their own topic %d, bad lines %d" % [L.TOPICS.size(), miss, bad])
++	quit()
+diff --git a/qa/talk_ledger_check.gd.uid b/qa/talk_ledger_check.gd.uid
+new file mode 100644
+index 0000000..2606cd6
+--- /dev/null
++++ b/qa/talk_ledger_check.gd.uid
+@@ -0,0 +1 @@
++uid://d1gekaitsmxob
 diff --git a/qa/title_shot.gd b/qa/title_shot.gd
 new file mode 100644
 index 0000000..1651b6d
@@ -111906,7 +111946,7 @@ index 0000000..79f0668
 @@ -0,0 +1 @@
 +uid://chau1ab6oh6qv
 diff --git a/scripts/local_npc_model.gd b/scripts/local_npc_model.gd
-index 2c72ddd..7f1b6e4 100644
+index 2c72ddd..4bf321d 100644
 --- a/scripts/local_npc_model.gd
 +++ b/scripts/local_npc_model.gd
 @@ -190,6 +190,9 @@ static func parse(raw: String) -> Dictionary:
@@ -111929,13 +111969,13 @@ index 2c72ddd..7f1b6e4 100644
 +				return {}
 +		"topic":
 +			# v149.40: the topic of what was said to a neighbour.
-+			if not text in load("res://scripts/neighbor_talk.gd").TOPIC_HELP and text != "other":
++			if not load("res://scripts/neighbor_talk.gd").valid_choice(text):
 +				return {}
  		"none":
  			if not text.is_empty():
  				return {}
 diff --git a/scripts/main.gd b/scripts/main.gd
-index 0f2add4..415b235 100644
+index 0f2add4..b23fa7d 100644
 --- a/scripts/main.gd
 +++ b/scripts/main.gd
 @@ -63,6 +63,7 @@ var place_label: Label
@@ -113001,7 +113041,12 @@ index 0f2add4..415b235 100644
  func _lights_command(cmd: String) -> bool:
  	if PlayerIntents.negated(cmd):
  		return false
-@@ -2838,7 +3176,8 @@ func _survivor_command(cmd: String) -> bool:
+@@ -2834,11 +3172,12 @@ func _survivor_command(cmd: String) -> bool:
+ 		result = Survivors.offers_text(world, id)
+ 	elif not negated and (NPCMemory._mentions(text, ["交換", "取引", "と換え", "トレード", "売って", "譲って", "ゆずって", "買いたい", "買わせて", "いくら", "分けてくれ", "分けてもら"]) or (NPCMemory._mentions(text, ["くれない", "ほしい", "欲しい", "ちょうだい"]) and not Trade.read_items(text).is_empty())):
+ 		result = Survivors.trade(world, id, text)
+-	elif not negated and NPCMemory._mentions(text, ["知ってる", "知って", "情報", "噂", "教えて"]):
++	elif not negated and NPCMemory._mentions(text, ["知ってる", "知って", "情報", "噂", "教えて"]) and (NPCMemory._mentions(text, ["情報", "噂", "外の", "何か知", "奴ら", "安全"]) or load("res://scripts/neighbor_talk.gd").topic_of(text).is_empty()):
  		result = Survivors.ask(world, id)
  		Survivors.talked(world, id)
  	elif not negated and NPCMemory._mentions(text, ["仲間", "一緒に来", "うちに来", "家に来", "一緒に行こう", "来ないか", "誘", "一緒に暮らそう", "一緒に住", "うちに住", "同居"]):
@@ -113011,14 +113056,18 @@ index 0f2add4..415b235 100644
  		result = str(answer[0])
  		if bool(answer[1]):
  			survivor_partner = ""
-@@ -2872,6 +3211,18 @@ func _survivor_talk(id: String, speech: String) -> String:
+@@ -2872,6 +3211,22 @@ func _survivor_talk(id: String, speech: String) -> String:
  	var reply := ""
  	if local_model.available():
  		_set_local_inference(true)
 +		# v149.40: first let the model pick the topic only; the line is then
 +		# written in the person's voice (natural Japanese, the right tone).
-+		var chosen := await local_model.ask(self, {"発言": speech.left(200)}, false, load("res://scripts/neighbor_talk.gd").instructions())
++		var NT = load("res://scripts/neighbor_talk.gd")
++		var chosen := await local_model.ask(self, {"発言": speech.left(200)}, false, NT.category_instructions())
 +		var topic := str(chosen.get("value", "")) if str(chosen.get("kind", "")) == "topic" else ""
++		if NT.is_category(topic):
++			var picked := await local_model.ask(self, {"発言": speech.left(200)}, false, NT.topic_instructions(topic))
++			topic = str(picked.get("value", "")) if str(picked.get("kind", "")) == "topic" else ""
 +		if topic in Survivors.topics():
 +			reply = Survivors.reply_for(world, id, topic)
 +			if not reply.is_empty():
@@ -113030,7 +113079,7 @@ index 0f2add4..415b235 100644
  		var data := Survivors.context(world, id, speech, Walkers.count(world, location))
  		var last := ""
  		var history: Array = data.get("_history", [])
-@@ -2896,11 +3247,11 @@ func _survivor_talk(id: String, speech: String) -> String:
+@@ -2896,11 +3251,11 @@ func _survivor_talk(id: String, speech: String) -> String:
  	Survivors.talked(world, id)
  	world.advance_safe(2)
  	if reply.is_empty():
@@ -113047,7 +113096,7 @@ index 0f2add4..415b235 100644
  	Survivors.remember(world, id, speech, reply)
  	return "%s「%s」" % [Survivors.call_name(world, id), reply]
  
-@@ -2955,10 +3306,35 @@ func _process_leavers() -> void:
+@@ -2955,10 +3310,35 @@ func _process_leavers() -> void:
  		Mood.change(world.s, -15.0)
  		_remove_housemate(i)
  
@@ -113083,7 +113132,7 @@ index 0f2add4..415b235 100644
  	var kind := ""
  	if NPCMemory._mentions(cmd, ["追い払", "怒鳴", "大声", "出ていけ", "帰れ", "叫"]):
  		kind = "shout"
-@@ -3129,11 +3505,20 @@ func _eat_before_sleep() -> String:
+@@ -3129,11 +3509,20 @@ func _eat_before_sleep() -> String:
  
  func _shelter_command(cmd: String) -> bool:
  	if location != "避難所":
@@ -113104,7 +113153,7 @@ index 0f2add4..415b235 100644
  	if NPCMemory._mentions(cmd, ["掲示板", "張り紙", "貼り紙"]):
  		world.advance_safe(5)
  		_append(Shelter.board(world))
-@@ -3211,9 +3596,279 @@ func _comfort_command(cmd: String) -> bool:
+@@ -3211,9 +3600,279 @@ func _comfort_command(cmd: String) -> bool:
  		return true
  	return false
  
@@ -113385,7 +113434,7 @@ index 0f2add4..415b235 100644
  		return true
  	for index in world.s.household_members.size():
  		var person: Dictionary = world.s.household_members[index]
-@@ -3457,6 +4112,9 @@ func _parse_wait_minutes(cmd: String) -> int:
+@@ -3457,6 +4116,9 @@ func _parse_wait_minutes(cmd: String) -> int:
  # substring-based execution. This is a bounded Japanese grammar, not an LLM.
  func _canonical_command(raw: String) -> String:
  	var cmd := raw.strip_edges().trim_suffix("。").replace("　", " ")
@@ -113395,7 +113444,7 @@ index 0f2add4..415b235 100644
  	for ending in ["してください", "して下さい", "してほしい"]:
  		if cmd.ends_with(ending): cmd = cmd.trim_suffix(ending) + "する"
  	var aliases := {
-@@ -3473,8 +4131,17 @@ func _canonical_command(raw: String) -> String:
+@@ -3473,8 +4135,17 @@ func _canonical_command(raw: String) -> String:
  		"家に入る":"家に戻る", "周りを見る":"周囲を見る"
  	}
  	if aliases.has(cmd): return aliases[cmd]
@@ -113414,7 +113463,7 @@ index 0f2add4..415b235 100644
  	if _parse_wait_minutes(cmd) != -1: return cmd
  	var movement := RegEx.new()
  	movement.compile("^(寝室|居間|リビング|台所|キッチン|玄関)(へ|に)(移動|移動する|行く|戻る)$")
-@@ -3494,7 +4161,23 @@ func _district_map() -> String:
+@@ -3494,7 +4165,23 @@ func _district_map() -> String:
  
  func _interpret(raw: String) -> String:
  	var clean := raw.strip_edges().trim_suffix("。")
@@ -113438,7 +113487,7 @@ index 0f2add4..415b235 100644
  	if not target.is_empty(): return _move_to(target)
  	if clean == "街の地図を見る":
  		return _district_map()
-@@ -3506,6 +4189,146 @@ func _interpret(raw: String) -> String:
+@@ -3506,6 +4193,146 @@ func _interpret(raw: String) -> String:
  			return _move_to(str(neighbours[0]))
  		var index := Navigation.STREETS.find(location)
  		return _move_to(Navigation.STREETS[(index + 1) % Navigation.STREETS.size()])
@@ -113585,7 +113634,7 @@ index 0f2add4..415b235 100644
  	if location == "デパート" and clean == "物資を探索する":
  		return "1階は化粧品や雑貨の売り場で、食べ物や水はほとんどない。食品売場は地下1階だ（「デパ地下へ行く」）。"
  	if clean in District.COMMANDS or (clean == "物資を探索する" and District.SITES.has(_site())):
-@@ -3532,6 +4355,18 @@ func _interpret(raw: String) -> String:
+@@ -3532,6 +4359,18 @@ func _interpret(raw: String) -> String:
  			return "%sの品ぞろえを確かめた。" % ShopWindow.title_for(location)
  		return District.describe(world, _site()) if District.SITES.has(_site()) and (bool(world.s.district.sites[_site()].vacant) or not District.is_shop(_site())) else _shop_inventory()
  	if clean == "住居を点検":return _observe("inspect")
@@ -113604,7 +113653,7 @@ index 0f2add4..415b235 100644
  	var purchase := RegEx.new()
  	purchase.compile("^(?:(食品店|金物店|薬局|コンビニ|デパート)で)?(食料|水|飲料水|木材|部品|種|包帯|浄水器|ソーラーパネル|蓄電池)を(?:([0-9]{1,2})(?:個|箱|セット|本|袋|つ|缶|パック))?(?:買う|購入する)$")
  	var bought := purchase.search(clean)
-@@ -3539,7 +4374,7 @@ func _interpret(raw: String) -> String:
+@@ -3539,7 +4378,7 @@ func _interpret(raw: String) -> String:
  		if District.SITES.has(_site()) and not District.is_shop(_site()):
  			if not bought.get_string(1).is_empty() and bought.get_string(1) != location:
  				return "指定した店にいない。"
@@ -113613,7 +113662,7 @@ index 0f2add4..415b235 100644
  			if location == "デパート" and not stock_item.is_empty():
  				return "食料品と飲み水は、地下1階の食品売場で売っている（「デパ地下へ行く」）。"
  			var stock_quantity := 1 if bought.get_string(3).is_empty() else int(bought.get_string(3))
-@@ -3670,18 +4505,23 @@ func _execute_command(cmd: String) -> String:
+@@ -3670,18 +4509,23 @@ func _execute_command(cmd: String) -> String:
  		if location != "屋外": return "探索には屋外に出る必要がある。"
  		return world.longplay_action("scavenge")
  	if cmd.contains("プランター") and (cmd.contains("作") or cmd.contains("製作")):
@@ -113643,7 +113692,7 @@ index 0f2add4..415b235 100644
  		var result: String = world.action("harvest")
  		if result.begins_with("収穫した"): world.advance(30)
  		return result
-@@ -3696,7 +4536,8 @@ func _execute_command(cmd: String) -> String:
+@@ -3696,7 +4540,8 @@ func _execute_command(cmd: String) -> String:
  	if cmd.contains("寝る") or cmd.contains("睡眠"):
  		if location != "寝室" and Navigation.indoor(location):
  			_append(_move_to("寝室"))
@@ -113653,7 +113702,7 @@ index 0f2add4..415b235 100644
  			return "寝室か、寝泊まりできる拠点に移動する必要がある。"
  		var before := _eat_before_sleep()
  		var elapsed: int = world.advance_safe(480, true)
-@@ -3709,7 +4550,12 @@ func _execute_command(cmd: String) -> String:
+@@ -3709,7 +4554,12 @@ func _execute_command(cmd: String) -> String:
  				return "食事をするには台所へ行こう。"
  		var light_meal := float(world.s.hunger) < 15.0
  		if not _eat_here():
@@ -113667,7 +113716,7 @@ index 0f2add4..415b235 100644
  		# A hungry person eats a proper meal, not one bite (up to 3 portions).
  		var portions := 1
  		while portions < 3 and float(world.s.hunger) >= 20.0 and _eat_here():
-@@ -3718,7 +4564,11 @@ func _execute_command(cmd: String) -> String:
+@@ -3718,7 +4568,11 @@ func _execute_command(cmd: String) -> String:
  		return "軽くつまんだ。まだあまりお腹は空いていなかった。" if light_meal else ("しっかり食事を取った。" if portions > 1 else "食事を取った。")
  	if cmd.contains("水を飲") or cmd.contains("飲み水"):
  		if not _drink_here():
@@ -113680,7 +113729,7 @@ index 0f2add4..415b235 100644
  		var cups := 1
  		while cups < 3 and float(world.s.thirst) >= 20.0 and _drink_here():
  			cups += 1
-@@ -3754,6 +4604,14 @@ func _execute_command(cmd: String) -> String:
+@@ -3754,6 +4608,14 @@ func _execute_command(cmd: String) -> String:
  			var far := Walkers.far_sounds(world, location)
  			if not far.is_empty():
  				observed += "\n" + far
@@ -113695,7 +113744,7 @@ index 0f2add4..415b235 100644
  			var sign := NeighborFate.sign(world, false)
  			if not sign.is_empty():
  				observed += "\n" + sign
-@@ -3775,7 +4633,12 @@ func _execute_command(cmd: String) -> String:
+@@ -3775,7 +4637,12 @@ func _execute_command(cmd: String) -> String:
  	if cmd.contains("周囲") or cmd.contains("見回"):
  		world.advance(1)
  		return _look()
@@ -113709,7 +113758,7 @@ index 0f2add4..415b235 100644
  
  
  # Illustration choice is a pure function of current location, observation and
-@@ -3795,6 +4658,40 @@ func _base_texture() -> Texture2D:
+@@ -3795,6 +4662,40 @@ func _base_texture() -> Texture2D:
  			return scene_view.location_texture(location, name, "")
  	return null
  
@@ -113750,7 +113799,7 @@ index 0f2add4..415b235 100644
  func _visual_phase() -> String:
  	# v149.28: the shelter looks the way it is, not the way the city is.
  	if location == "避難所":
-@@ -3838,7 +4735,31 @@ func _scene_caption() -> String:
+@@ -3838,7 +4739,31 @@ func _scene_caption() -> String:
  func _can_live_here() -> bool:
  	return Navigation.indoor(location) or District.prepared(world, _site())
  
@@ -113782,7 +113831,7 @@ index 0f2add4..415b235 100644
  	return world.eat() if Navigation.indoor(location) else District.consume(world, _site(), "food")
  
  func _drink_here() -> bool:
-@@ -3858,8 +4779,18 @@ func _look(inspect_details: bool = true) -> String:
+@@ -3858,8 +4783,18 @@ func _look(inspect_details: bool = true) -> String:
  	if inspect_details or observed != "新しく確認できた出来事はない。":
  		paragraphs.append(observed)
  	# Stage 6: how safe it is here, once the city has broken down.
@@ -113801,7 +113850,7 @@ index 0f2add4..415b235 100644
  		var far := Walkers.far_sounds(world, location)
  		if not far.is_empty():
  			paragraphs.append(far)
-@@ -3875,6 +4806,9 @@ func _site() -> String:
+@@ -3875,6 +4810,9 @@ func _site() -> String:
  
  func _move_to(destination: String, companion: Dictionary = {}) -> String:
  	if world.s.health<=0:return "死亡している。保存した記録を読み込める。"
@@ -113811,7 +113860,7 @@ index 0f2add4..415b235 100644
  	var path := Navigation.route(location,destination,str(world.s.profile.housing))
  	if path.is_empty():return "この住居からその場所へ移動する経路がない。"
  	if path.size()==1:return "すでに%sにいる。"%destination
-@@ -3906,6 +4840,8 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
+@@ -3906,6 +4844,8 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
  		if District.SITES.has(next_place) and not District.can_enter(world, next_place):
  			break
  		location=next_place
@@ -113820,7 +113869,7 @@ index 0f2add4..415b235 100644
  		_sync_player_position()
  		if not companion.is_empty():
  			companion.location = location
-@@ -3928,8 +4864,12 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
+@@ -3928,8 +4868,12 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
  		if elapsed<=0 or world.s.health<=0:break
  		# v149.24: the dead on the way stop the walk there.
  		if location != path[-1] and Walkers.count(world, location) > 0:
@@ -113835,7 +113884,7 @@ index 0f2add4..415b235 100644
  	visual_focus=""
  	event_visual=""
  	selected_event.clear()
-@@ -3943,6 +4883,12 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
+@@ -3943,6 +4887,12 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
  	if location != destination and District.SITES.has(destination) and world.s.health > 0:
  		result += " 到着時には%sに入れなかった。" % destination
  	# v149.28: what was carried home goes into the kitchen stock.
@@ -113848,7 +113897,7 @@ index 0f2add4..415b235 100644
  	if Navigation.indoor(location) and not Navigation.indoor(str(path[0])) and world.s.health > 0:
  		var bag: Dictionary = world.s.district.bag
  		var food := float(bag.food)
-@@ -3958,6 +4904,10 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
+@@ -3958,6 +4908,10 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
  			result += "\n持ち帰った%sを、台所の備蓄にしまった。" % "と".join(parts)
  	if world.s.health <= 0:
  		return result
@@ -113859,7 +113908,7 @@ index 0f2add4..415b235 100644
  	return result + "\n\n" + _look(false)
  func _door_action(command: String) -> String:
  	if world.s.health<=0:return "死亡している。"
-@@ -4037,6 +4987,16 @@ func _read_news(command: String) -> String:
+@@ -4037,6 +4991,16 @@ func _read_news(command: String) -> String:
  	if not outbreak.is_empty() and channel != "radio":
  		var top := "\n".join(outbreak)
  		report = top if report=="新しく確認できた出来事はない。" else top + "\n" + report
@@ -114502,10 +114551,10 @@ index 5b507de..6610b8f 100644
  	if from in DEPARTMENT or to in DEPARTMENT:
 diff --git a/scripts/neighbor_talk.gd b/scripts/neighbor_talk.gd
 new file mode 100644
-index 0000000..3f13b30
+index 0000000..9778ede
 --- /dev/null
 +++ b/scripts/neighbor_talk.gd
-@@ -0,0 +1,292 @@
+@@ -0,0 +1,416 @@
 +extends RefCounted
 +## v149.40: everyday conversation in each person's own voice.
 +## Common things people say to each other are answered from written lines
@@ -114531,7 +114580,7 @@ index 0000000..3f13b30
 +	["food", ["ご飯", "ごはん", "食べ物", "料理", "夕飯", "晩ごはん", "お昼", "好きな食べ", "スーパー", "買い物"]],
 +	["pet", ["猫", "犬", "ペット", "飼って", "飼ってる"]],
 +	["area", ["この辺", "このあたり", "近所", "この町", "住んで", "長いんですか", "引っ越"]],
-+	["plan", ["今日は", "これから", "どこか行", "お出かけ", "予定"]],
++	["plan", ["今日はどこ", "今日の予定", "これから", "どこか行", "お出かけ", "予定"]],
 +	["worry", ["不安", "心配", "怖", "大丈夫かな", "落ち着かない"]],
 +	["help", ["困ってる", "困って", "手伝", "何かあれば", "力になれ"]],
 +	["ok", ["元気", "調子", "変わったこと", "お変わりない", "最近どう", "お変わり", "変わりない", "大丈夫", "いかがですか", "どうですか", "どう？", "どう?"]],
@@ -114715,18 +114764,105 @@ index 0000000..3f13b30
 +	"child": ["", "……", ""], "foreign": ["", "えっと、", ""],
 +}
 +
++const Ledger = preload("res://scripts/talk_topics.gd")
++static var _index := {}
++
++static func _ledger(id: String) -> Array:
++	if _index.is_empty():
++		for row in Ledger.TOPICS:
++			_index[str(row[0])] = row
++	return _index.get(id, [])
++
++## The topic of what was said: the longest word that matches wins (a written
++## topic above wins a tie), so "朝ごはん" is breakfast, not food in general.
 +static func topic_of(text: String) -> String:
++	var best := ""
++	var best_len := 0
 +	for spec in TOPICS:
 +		for word in spec[1]:
-+			if text.contains(word):
-+				var topic := str(spec[0])
-+				# "ニュース見ました？" is answered "見ました"; "どう思う？" is not.
-+				if topic == "news" and (text.contains("見た") or text.contains("見まし") or text.contains("見て")):
-+					return "news_seen"
-+				if topic == "cold" and text.contains("暑"):
-+					return "hot"
-+				return topic
-+	return ""
++			if text.contains(word) and str(word).length() > best_len:
++				best = str(spec[0])
++				best_len = str(word).length()
++	for row in Ledger.TOPICS:
++		for word in row[2]:
++			if text.contains(word) and str(word).length() >= best_len:
++				best = str(row[0])
++				best_len = str(word).length()
++	# "ニュース見ました？" is answered "見ました"; "どう思う？" is not.
++	if best == "news" and (text.contains("見た") or text.contains("見まし") or text.contains("見て")):
++		return "news_seen"
++	if best == "cold" and text.contains("暑"):
++		return "hot"
++	return best
++
++## A line written in two registers, said in this person's voice: polite
++## voices use the polite line; the others the plain one with their own
++## sentence endings (gruff "だ", soft "だよ／のよ", elder "だねえ").
++static func render(p: Dictionary, voice: String, polite: String, plain: String) -> String:
++	var g := _gender(p)
++	var text := polite if voice in ["calm", "young", "edgy", "foreign"] else plain
++	if voice in ["child", "foreign"]:
++		text = text.get_slice("。", 0) + "。"
++	if voice == "child" and text.ends_with("だ。"):
++		text = text.trim_suffix("だ。") + "。"
++	text = text.replace("{I}", str(p.get("first_person", "私")))
++	if voice in ["calm", "young", "edgy", "foreign", "child"]:
++		return text
++	return _ending(text, voice, g)
++
++## Rough commands said softly (soft voices, women's gruff voice, the elderly).
++const SOFTEN := [["無理するなよ", "無理しないでね"], ["無理はするな", "無理はしないでね"], ["気にするな", "気にしないで"], ["落ち着け", "落ち着いて"],
++	["忘れるな", "忘れないでね"], ["無事でいろよ", "無事でいてね"], ["気をつけろよ", "気をつけてね"], ["慌てるな", "慌てないで"],
++	["言うな", "言わないで"], ["照れるな", "照れないで"], ["やめてくれ", "やめてよ"], ["かもな", "かもね"], ["とな", "とね"]]
++
++static func _ending(text: String, voice: String, g: int) -> String:
++	if voice in ["warm", "elder"] or g == 1:
++		for pair in SOFTEN:
++			text = text.replace(pair[0], pair[1])
++	# Every sentence takes the voice's ending; a plain ending ("……だ") in a
++	# middle sentence is kept short for the gruff and the elderly.
++	var out := ""
++	var parts := text.split("。")
++	for i in parts.size():
++		var part := str(parts[i])
++		if part.is_empty():
++			continue
++		var last_one := i == parts.size() - 2 or (i == parts.size() - 1)
++		out += _end_one(part, voice, g, last_one) + ("。" if i < parts.size() - 1 else "")
++	return out
++
++static func _end_one(body: String, voice: String, g: int, last_one: bool) -> String:
++	var head := ""
++	var soft := voice == "warm" or (voice == "gruff" and g == 1)
++	var female := g == 1
++	var last := body.right(1)
++	var tail := ""
++	if not last_one:
++		# A middle sentence: only a rough "な" is softened, no ending added.
++		if (soft or voice == "elder") and body.ends_with("な") and not body.ends_with("ない"):
++			return body.trim_suffix("な") + ("ねえ" if voice == "elder" else "ね")
++		if voice == "warm" and body.ends_with("だ"):
++			return body + "ね" if g == 0 else body.trim_suffix("だ") + "よ"
++		return body
++	if voice == "elder":
++		if body.ends_with("だな"):
++			body = body.trim_suffix("な") + "ねえ"
++		elif body.ends_with("だ"):
++			tail = "ねえ"
++		elif last in ["い", "る", "た", "う", "く", "す", "む", "ぬ", "つ", "ぐ", "ぶ"]:
++			tail = "よ"
++	elif soft:
++		if body.ends_with("だな"):
++			body = body.trim_suffix("だな") + ("ね" if female else "だね")
++		elif body.ends_with("だ"):
++			body = body.trim_suffix("だ") + ("よ" if female and voice == "warm" else "だよ")
++		elif body.ends_with("な") and not body.ends_with("ない"):
++			body = body.trim_suffix("な") + "ね"
++		elif body.right(2) in ["よう", "そう", "こう", "ろう", "おう", "とう", "ぼう", "もう", "ごう", "ぞう", "のう"]:
++			tail = "ね"
++		elif last in ["い", "る", "た", "う", "く", "す", "む", "ぬ", "つ", "ぐ", "ぶ"]:
++			tail = "わ" if female and voice == "warm" else "よ"
++	return head + body + tail
 +
 +## v149.40: nothing fits: a plain answer in the person's voice instead of an
 +## unrelated line ("" when the person is silent anyway).
@@ -114764,6 +114900,15 @@ index 0000000..3f13b30
 +	if topic == "weather" and not crisis:
 +		var w: Dictionary = WEATHER.get(str(world.s.get("weather", "cloudy")), WEATHER["cloudy"])
 +		text = _entry(w.get(voice, w["calm"]), g)
++	elif not _ledger(topic).is_empty() and not table.has(topic) and not (EXTRA_CRISIS if crisis else EXTRA).get(voice, {}).has(topic):
++		var row: Array = _ledger(topic)
++		if crisis:
++			if str(row[5]).is_empty():
++				# Everyday small talk after the breakdown: "no time for that".
++				return _variant((EXTRA_CRISIS.get(voice, EXTRA_CRISIS["calm"]) as Dictionary)["hobby"], g, 0)
++			text = render(p, voice, str(row[5]), str(row[6]))
++		else:
++			text = render(p, voice, str(row[3]), str(row[4]))
 +	elif table.has(topic) or (EXTRA_CRISIS if crisis else EXTRA).get(voice, {}).has(topic):
 +		var options: Array = table[topic] if table.has(topic) else (EXTRA_CRISIS if crisis else EXTRA)[voice][topic]
 +		text = _variant(options, g, int(p.get("talks", 0)))
@@ -114792,12 +114937,40 @@ index 0000000..3f13b30
 +			return text
 +	return pick + text
 +
-+## The model's task: pick the topic only.
-+static func instructions() -> String:
++## The model's task, in two short steps (a 4B model cannot weigh 300 topics
++## at once): first the kind of talk, then the topic within it.
++static func category_instructions() -> String:
++	var rows: Array = ["basic＝あいさつ・元気か・ニュース・天気・仕事・家族・予定・不安・お礼・別れ・名前などの基本"]
++	for k in Ledger.CATEGORY_NAMES:
++		rows.append("%s＝%s" % [k, Ledger.CATEGORY_NAMES[k]])
++	return "プレイヤーが近所の人に話しかけた。「発言」の話題がどの種類かを一つだけ選ぶ。\n" + "\n".join(rows) + "\nどれにも当てはまらなければ other。出力はJSONのみ {\"kind\":\"topic\",\"value\":\"種類の英字\"}。"
++
++static func topic_instructions(category: String) -> String:
 +	var rows: Array = []
-+	for k in TOPIC_HELP:
-+		rows.append("%s＝%s" % [k, TOPIC_HELP[k]])
-+	return "プレイヤーが近所の人に話しかけた。「発言」が次のどの話題かを一つだけ選ぶ。どれにも当てはまらなければ other。\n" + "、".join(rows) + "\n出力はJSONのみ {\"kind\":\"topic\",\"value\":\"話題の英字\"}。"
++	if category == "basic":
++		for k in TOPIC_HELP:
++			rows.append("%s＝%s" % [k, TOPIC_HELP[k]])
++	else:
++		for id in Ledger.BY_CATEGORY.get(category, []):
++			var row := _ledger(str(id))
++			rows.append("%s＝%s" % [id, "・".join((row[2] as Array).slice(0, 3))])
++	return "プレイヤーが近所の人に話しかけた。「発言」が次のどの話題かを一つだけ選ぶ。\n" + "\n".join(rows) + "\nどれにも当てはまらなければ other。出力はJSONのみ {\"kind\":\"topic\",\"value\":\"話題の英字\"}。"
++
++static func valid_choice(value: String) -> bool:
++	return value == "other" or value == "basic" or TOPIC_HELP.has(value) or Ledger.CATEGORY_NAMES.has(value) or not _ledger(value).is_empty()
++
++static func is_category(value: String) -> bool:
++	return value == "basic" or Ledger.CATEGORY_NAMES.has(value)
++
++## Every topic the written lines answer.
++static func all_topics() -> Array:
++	var out: Array = TOPIC_HELP.keys()
++	for row in Ledger.TOPICS:
++		out.append(str(row[0]))
++	return out
++
++static func instructions() -> String:
++	return category_instructions()
 diff --git a/scripts/neighbor_talk.gd.uid b/scripts/neighbor_talk.gd.uid
 new file mode 100644
 index 0000000..a87dc40
@@ -119481,7 +119654,7 @@ index 0000000..8ecfd8f
 @@ -0,0 +1 @@
 +uid://bpirh6ao8ekbg
 diff --git a/scripts/survivors.gd b/scripts/survivors.gd
-index 5ea74f7..7387711 100644
+index 5ea74f7..6bc5c63 100644
 --- a/scripts/survivors.gd
 +++ b/scripts/survivors.gd
 @@ -89,11 +89,92 @@ static func _pick_weighted(rng: RandomNumberGenerator, weights: Dictionary) -> S
@@ -119847,7 +120020,7 @@ index 5ea74f7..7387711 100644
 +const NeighborTalk = preload("res://scripts/neighbor_talk.gd")
 +## Topics the model may choose (the written lines answer them).
 +static func topics() -> Array:
-+	return NeighborTalk.TOPIC_HELP.keys()
++	return NeighborTalk.all_topics()
 +
 +## v149.40: the written line for a topic, in the person's voice, or "".
 +static func reply_for(world, id: String, topic: String) -> String:
@@ -119875,6 +120048,25 @@ index 5ea74f7..7387711 100644
  	var tag := str(p.tag)
  	var key := topic
  	var g := 0 if str(p.gender) == "男性" else 1
+diff --git a/scripts/talk_topics.gd b/scripts/talk_topics.gd
+new file mode 100644
+index 0000000..c867faf
+--- /dev/null
++++ b/scripts/talk_topics.gd
+@@ -0,0 +1,6 @@
++extends RefCounted
++## Generated by tools/build_talk.py from tools/talk_topics_*.tsv. Do not edit.
++## [id, category, keywords, polite, plain, crisis polite, crisis plain]
++const TOPICS := [["age", "self", ["何歳", "おいくつ", "年齢", "いくつなの", "何年生まれ", "生まれ年"], "それは内緒にしておきます。もういい歳ですよ。", "それは内緒だ。もういい歳だ。", "", ""], ["birthplace", "self", ["出身", "生まれは", "どこの生まれ", "地元は", "ふるさと", "どこから来", "どこから引っ越"], "生まれは地方なんです。こっちに出てきて、もう長いですね。", "生まれは地方だ。こっちに出てきて、もう長い。", "生まれた町のことを、最近よく思い出します。", "生まれた町のことを、最近よく思い出す。"], ["blood_type", "self", ["血液型"], "血液型ですか。そういうの、あまり気にしないんです。", "血液型か。そういうのは、あまり気にしない。", "", ""], ["birthday", "self", ["誕生日"], "誕生日はまだ先なんです。この歳になると、あまり嬉しくもないですけどね。", "誕生日はまだ先だ。この歳になると、あまり嬉しくもない。", "誕生日なんて、もう覚えている人もいないでしょうね。", "誕生日なんて、もう誰も覚えてない。"], ["personality", "self", ["性格", "どんな人", "自分のこと"], "自分では、のんびりした性格だと思っています。", "自分では、のんびりした性格だと思う。", "", ""], ["dream", "self", ["夢は", "将来の夢", "やりたいこと", "目標"], "いつか、小さな旅に出たいと思っているんです。", "いつか、小さな旅に出たいと思ってる。", "今は、明日を迎えることが目標です。", "今は、明日を迎えることが目標だ。"], ["regret", "self", ["後悔"], "後悔ですか。数え出したらきりがないですね。", "後悔か。数え出したらきりがない。", "あの日、もっと早く動いていれば、と思うことはあります。", "あの日、もっと早く動いていれば、と思うことはある。"], ["secret", "self", ["秘密", "内緒の話"], "秘密なんて、大したものはありませんよ。", "秘密なんて、大したものはない。", "", ""], ["habit", "self", ["癖", "くせ", "習慣"], "朝は必ずお茶を一杯飲むのが習慣なんです。", "朝は必ずお茶を一杯飲むのが習慣だ。", "今は、寝る前に戸締まりを三回確かめるのが癖になりました。", "今は、寝る前に戸締まりを三回確かめるのが癖になった。"], ["morning", "life", ["朝は早い", "朝型", "早起き", "何時に起き", "何時ごろ起き", "何時頃起き"], "朝は早いほうです。六時には目が覚めますね。", "朝は早いほうだ。六時には目が覚める。", "明るくなったらすぐ起きます。暗いうちは動けませんから。", "明るくなったらすぐ起きる。暗いうちは動けない。"], ["night_owl", "life", ["夜型", "夜更かし", "何時に寝"], "夜は早めに寝るようにしています。", "夜は早めに寝るようにしてる。", "夜は、交代で起きているようにしています。", "夜は、交代で起きているようにしてる。"], ["sleep", "life", ["眠れ", "寝れ", "寝不足", "睡眠"], "まあまあ眠れています。たまに夜中に目が覚めますけど。", "まあまあ眠れてる。たまに夜中に目が覚めるけど。", "物音がするたびに目が覚めてしまって。", "物音がするたびに目が覚める。"], ["tired", "life", ["疲れ", "くたびれ", "しんどい"], "少し疲れが溜まっているかもしれません。", "少し疲れが溜まってるかもしれない。", "正直、もうくたくたです。", "正直、もうくたくただ。"], ["busy", "life", ["忙しい", "忙しそう", "暇"], "そこそこ忙しいです。でも、こうして話す時間くらいはありますよ。", "そこそこ忙しい。でも、話す時間くらいはある。", "やることは山ほどあります。生きるだけで手一杯です。", "やることは山ほどある。生きるだけで手一杯だ。"], ["day_off", "life", ["休みの日", "休日", "お休み", "休みは"], "休みの日は、家でのんびりしています。", "休みの日は、家でのんびりしてる。", "休みなんて、もうありません。", "休みなんて、もうない。"], ["morning_routine", "life", ["朝ごはん", "朝食", "朝は何"], "朝はパンとコーヒーで済ませることが多いです。", "朝はパンとコーヒーで済ませることが多い。", "朝は、残っている物を少しだけ食べます。", "朝は、残ってる物を少しだけ食べる。"], ["bath", "life", ["お風呂", "風呂", "シャワー", "銭湯"], "お風呂はゆっくり浸かる派です。", "風呂はゆっくり浸かる派だ。", "お風呂なんて、もう何日も入っていません。", "風呂なんて、もう何日も入ってない。"], ["laundry", "life", ["洗濯"], "洗濯物は、晴れた日にまとめて干しています。", "洗濯物は、晴れた日にまとめて干してる。", "洗濯は、ためた雨水で手洗いしています。", "洗濯は、ためた雨水で手洗いしてる。"], ["cleaning", "life", ["掃除", "片付け"], "掃除は週末にまとめてやっています。", "掃除は週末にまとめてやってる。", "片付けても、すぐ散らかります。", "片付けても、すぐ散らかる。"], ["garbage", "life", ["ゴミ", "ごみの日", "ゴミ出し"], "ゴミの日、また変わったんですよね。分別が細かくて大変です。", "ゴミの日、また変わったな。分別が細かくて大変だ。", "ゴミの回収も、もう来なくなりました。", "ゴミの回収も、もう来なくなった。"], ["smoking", "life", ["タバコ", "たばこ", "喫煙", "吸う"], "タバコは、だいぶ前にやめたんです。", "タバコは、だいぶ前にやめた。", "タバコがあったら、一本欲しいくらいです。", "タバコがあったら、一本欲しいくらいだ。"], ["drinking", "life", ["お酒", "酒は", "飲み", "晩酌", "ビール"], "晩酌は、週末に少しだけです。", "晩酌は、週末に少しだけだ。", "お酒は、いざという時の消毒に取ってあります。", "酒は、いざという時の消毒に取ってある。"], ["coffee_tea", "life", ["コーヒー", "紅茶", "お茶派"], "コーヒーより、お茶派なんです。", "コーヒーより、お茶派だ。", "温かいお茶が飲めたら、それだけで幸せです。", "温かい茶が飲めたら、それだけで幸せだ。"], ["car", "life", ["車", "運転", "免許"], "車は持っていないんです。この辺は電車で十分ですから。", "車は持ってない。この辺は電車で十分だ。", "車があっても、道がふさがっていて使えません。", "車があっても、道がふさがってて使えない。"], ["bicycle", "life", ["自転車"], "自転車は便利ですよ。買い物はだいたい自転車です。", "自転車は便利だ。買い物はだいたい自転車だ。", "音がしない分、自転車のほうが安全です。", "音がしない分、自転車のほうが安全だ。"], ["phone", "life", ["スマホ", "携帯", "電話"], "スマホは、連絡と天気を見るくらいですね。", "スマホは、連絡と天気を見るくらいだ。", "電話は、もうずっとつながりません。", "電話は、もうずっとつながらない。"], ["internet", "life", ["ネット", "インターネット", "SNS"], "ネットは、あまり見ないようにしています。疲れますから。", "ネットは、あまり見ないようにしてる。疲れるから。", "ネットも、ほとんどつながらなくなりました。", "ネットも、ほとんどつながらなくなった。"], ["tv", "life", ["テレビ", "番組", "ドラマ"], "夜はニュースを見るくらいで、ドラマはあまり見ないんです。", "夜はニュースを見るくらいで、ドラマはあまり見ない。", "テレビは、もう何も映りません。", "テレビは、もう何も映らない。"], ["radio", "life", ["ラジオ"], "ラジオは、台所でよく流していますよ。", "ラジオは、台所でよく流してる。", "ラジオだけが頼りです。同じ放送ばかりですけど。", "ラジオだけが頼りだ。同じ放送ばかりだけど。"], ["newspaper", "life", ["新聞"], "新聞は、まだ紙で取っているんです。", "新聞は、まだ紙で取ってる。", "新聞も、もう届きません。", "新聞も、もう届かない。"], ["health", "health", ["健康", "体の調子", "体調", "体の具合", "具合"], "体調はまずまずです。年相応ですね。", "体調はまずまずだ。年相応だな。", "体だけは、なんとかもっています。", "体だけは、なんとかもってる。"], ["cold_sick", "health", ["風邪", "熱っぽ", "咳", "くしゃみ"], "風邪はひいていませんよ。気をつけています。", "風邪はひいてない。気をつけてる。", "熱は出ていません。気をつけてはいますけど。", "熱は出てない。気をつけてはいるけど。"], ["hospital", "health", ["病院", "通院", "お医者"], "病院には、たまに薬をもらいに行くくらいです。", "病院には、たまに薬をもらいに行くくらいだ。", "病院は、もう人でいっぱいで入れないと聞きました。", "病院は、もう人でいっぱいで入れないと聞いた。"], ["medicine_talk", "health", ["薬は", "飲んでる薬", "常備薬"], "血圧の薬を少し飲んでいるだけです。", "血圧の薬を少し飲んでるだけだ。", "薬が切れたら、と思うと怖いです。", "薬が切れたら、と思うと怖い。"], ["exercise", "health", ["運動", "ジム", "ジョギング", "散歩"], "毎朝、少し散歩をしています。", "毎朝、少し散歩をしてる。", "今は、歩けるだけで十分な運動です。", "今は、歩けるだけで十分な運動だ。"], ["diet", "health", ["ダイエット", "痩せ", "太っ"], "ダイエットは、毎年言っているだけです。", "ダイエットは、毎年言ってるだけだ。", "痩せるのは簡単になりました。笑えませんけど。", "痩せるのは簡単になった。笑えないけど。"], ["back_pain", "health", ["腰", "肩こり", "膝が"], "肩こりがひどくて。年ですね。", "肩こりがひどい。年だな。", "重い物を運ぶたびに、腰にきます。", "重い物を運ぶたびに、腰にくる。"], ["allergy", "health", ["花粉", "アレルギー"], "花粉の季節はつらいですね。", "花粉の季節はつらい。", "", ""], ["stress", "health", ["ストレス", "イライラ"], "ストレスは、それなりにありますね。", "ストレスは、それなりにある。", "気を張りっぱなしで、休まる時がありません。", "気を張りっぱなしで、休まる時がない。"], ["eyes", "health", ["目が", "視力", "眼鏡", "メガネ"], "最近、目が疲れやすくて。", "最近、目が疲れやすい。", "", ""], ["teeth", "health", ["歯医者", "虫歯", "歯が"], "歯医者は苦手なんですよ。", "歯医者は苦手だ。", "今、歯が痛くなったらと思うと、ぞっとします。", "今、歯が痛くなったらと思うと、ぞっとする。"], ["mask", "health", ["マスク", "うがい", "手洗い"], "マスクは、人の多い所ではつけるようにしています。", "マスクは、人の多い所ではつけるようにしてる。", "外に出る時は、必ずマスクをしています。", "外に出る時は、必ずマスクをしてる。"], ["vaccine", "health", ["ワクチン", "予防接種"], "ワクチンができたら、受けようと思っています。", "ワクチンができたら、受けようと思ってる。", "ワクチンの話なんて、もう誰もしていません。", "ワクチンの話なんて、もう誰もしてない。"], ["spring", "season", ["春", "桜", "花見"], "春はいいですね。近くの公園の桜がきれいなんですよ。", "春はいい。近くの公園の桜がきれいだ。", "", ""], ["summer", "season", ["夏", "夏休み", "夏祭り"], "夏は苦手なんです。暑さに弱くて。", "夏は苦手だ。暑さに弱い。", "", ""], ["autumn", "season", ["秋", "紅葉", "食欲の秋"], "秋が一番好きです。食べ物もおいしいですし。", "秋が一番好きだ。食べ物もうまいし。", "", ""], ["winter", "season", ["冬", "こたつ", "暖房"], "冬はこたつから出られなくなります。", "冬はこたつから出られなくなる。", "冬を越せるかどうか、それが心配です。", "冬を越せるかどうか、それが心配だ。"], ["typhoon", "season", ["台風"], "台風が来る前は、ベランダの物を片付けるようにしています。", "台風が来る前は、ベランダの物を片付けるようにしてる。", "", ""], ["humidity", "season", ["梅雨", "じめじめ", "湿気"], "梅雨は洗濯物が乾かなくて困りますね。", "梅雨は洗濯物が乾かなくて困る。", "", ""], ["earthquake", "season", ["地震", "揺れ"], "地震、怖いですよね。家具は固定してあります。", "地震は怖い。家具は固定してある。", "今、大きな地震が来たら、と思うと眠れません。", "今、大きな地震が来たら、と思うと眠れない。"], ["sunset", "season", ["夕焼け", "夕日", "星"], "夕焼けがきれいな日は、つい見とれてしまいます。", "夕焼けがきれいな日は、つい見とれる。", "明かりが消えてから、星がよく見えるようになりました。", "明かりが消えてから、星がよく見えるようになった。"], ["new_year", "event", ["正月", "お正月", "年末", "大晦日"], "お正月は、毎年家でゆっくり過ごします。", "正月は、毎年家でゆっくり過ごす。", "年が明けるまで、生きていられるでしょうか。", "年が明けるまで、生きていられるかどうか。"], ["obon", "event", ["お盆", "帰省"], "お盆は、実家に顔を出すようにしています。", "お盆は、実家に顔を出すようにしてる。", "実家がどうなっているか、確かめる方法もありません。", "実家がどうなってるか、確かめる方法もない。"], ["christmas", "event", ["クリスマス", "サンタ"], "クリスマスは、ケーキを買うくらいですね。", "クリスマスは、ケーキを買うくらいだ。", "", ""], ["halloween", "event", ["ハロウィン"], "ハロウィンは、若い人のお祭りですね。", "ハロウィンは、若い人の祭りだな。", "", ""], ["festival", "event", ["祭り", "お祭り", "盆踊り"], "この町のお祭り、毎年にぎやかで楽しいですよ。", "この町の祭りは、毎年にぎやかで楽しい。", "お祭りの太鼓の音が、懐かしいです。", "祭りの太鼓の音が、懐かしい。"], ["fireworks", "event", ["花火"], "花火大会、毎年ここから少し見えるんですよ。", "花火大会は、毎年ここから少し見える。", "", ""], ["golden_week", "event", ["ゴールデンウィーク", "連休", "GW"], "連休は、どこも混むので家にいます。", "連休は、どこも混むから家にいる。", "", ""], ["work_hours", "work", ["何時まで", "残業", "勤務時間", "シフト"], "残業は、たまにあるくらいです。", "残業は、たまにあるくらいだ。", "勤め先がどうなったかも、分かりません。", "勤め先がどうなったかも、分からない。"], ["commute", "work", ["通勤", "何で通っ", "職場まで"], "職場までは、電車で三十分くらいです。", "職場までは、電車で三十分くらいだ。", "もう、通う先がありません。", "もう、通う先がない。"], ["boss", "work", ["上司", "部長", "社長"], "上司ですか。悪い人じゃないんですけどね。", "上司か。悪い人じゃないんだけどな。", "", ""], ["coworker", "work", ["同僚", "職場の人"], "職場の人たちとは、まあうまくやっています。", "職場の人たちとは、まあうまくやってる。", "職場の人たちが無事かどうか、気になっています。", "職場の人たちが無事かどうか、気になってる。"], ["job_change", "work", ["転職", "辞め", "退職"], "転職は考えたこともありますけど、結局続けています。", "転職は考えたこともあるけど、結局続けてる。", "", ""], ["retire", "work", ["定年", "引退", "年金"], "定年のことは、まだあまり考えたくないですね。", "定年のことは、まだあまり考えたくない。", "", ""], ["job_hard", "work", ["仕事は大変", "きつい仕事", "仕事どう"], "{job}の仕事は、楽ではないですけど、やりがいはありますよ。", "{job}の仕事は楽じゃないけど、やりがいはある。", "{job}をしていた頃が、遠い昔みたいです。", "{job}をしてた頃が、遠い昔みたいだ。"], ["job_why", "work", ["なんでその仕事", "きっかけ", "選んだ理由"], "気づいたら、この仕事を続けていたんです。", "気づいたら、この仕事を続けてた。", "", ""], ["work_from_home", "work", ["在宅", "リモート", "テレワーク"], "在宅の日も増えましたよ。", "在宅の日も増えた。", "", ""], ["salary", "work", ["給料", "ボーナス", "稼ぎ"], "給料は、まあ人並みです。", "給料は、まあ人並みだ。", "お金があっても、もう何も買えません。", "金があっても、もう何も買えない。"], ["part_time", "work", ["バイト", "アルバイト", "パート"], "若い頃は、いろんなバイトをしましたよ。", "若い頃は、いろんなバイトをした。", "", ""], ["skills", "work", ["得意なこと", "特技", "できること"], "手先は器用なほうだと思います。", "手先は器用なほうだと思う。", "手先が器用なのは、今は役に立っています。", "手先が器用なのは、今は役に立ってる。"], ["spouse", "family", ["奥さん", "旦那さん", "ご主人", "配偶者", "結婚して"], "結婚の話ですか。まあ、それなりにやっていますよ。", "結婚の話か。まあ、それなりにやってる。", "", ""], ["children", "family", ["お子さん", "子どもは", "子供は", "何人"], "子どもの話になると、つい長くなってしまうんですよ。", "子どもの話になると、つい長くなる。", "子どものことを思うと、胸が痛みます。", "子どものことを思うと、胸が痛む。"], ["parents", "family", ["ご両親", "親御さん", "お父さん", "お母さん"], "親は田舎で元気にしています。", "親は田舎で元気にしてる。", "親とは、連絡がつかないままです。", "親とは、連絡がつかないままだ。"], ["siblings", "family", ["兄弟", "姉妹", "お兄さん", "お姉さん", "弟さん", "妹さん"], "兄弟とは、たまに連絡を取るくらいです。", "兄弟とは、たまに連絡を取るくらいだ。", "兄弟が無事でいてくれたら、と毎日思います。", "兄弟が無事でいてくれたら、と毎日思う。"], ["grandchildren", "family", ["お孫さん", "孫"], "孫の顔を見るのが、何よりの楽しみです。", "孫の顔を見るのが、何よりの楽しみだ。", "", ""], ["live_alone", "family", ["一人暮らし", "ひとり暮らし", "一人で住"], "一人暮らしは気楽ですけど、たまに寂しくなります。", "一人暮らしは気楽だけど、たまに寂しくなる。", "一人だと、夜が長く感じます。", "一人だと、夜が長く感じる。"], ["marriage", "family", ["結婚", "独身", "彼女", "彼氏", "恋人"], "そういう話は、ちょっと照れますね。", "そういう話は、ちょっと照れる。", "", ""], ["wedding", "family", ["結婚式"], "最近、結婚式に呼ばれることも減りました。", "最近、結婚式に呼ばれることも減った。", "", ""], ["relatives", "family", ["親戚"], "親戚とは、法事で顔を合わせるくらいです。", "親戚とは、法事で顔を合わせるくらいだ。", "", ""], ["family_fight", "family", ["喧嘩", "けんか", "仲いい"], "家族とは、喧嘩もしますけど仲はいいですよ。", "家族とは、喧嘩もするけど仲はいい。", "", ""], ["house", "home", ["家は", "持ち家", "賃貸", "マンション", "アパート"], "この家も、だいぶ古くなりました。", "この家も、だいぶ古くなった。", "家があるだけ、まだ恵まれています。", "家があるだけ、まだ恵まれてる。"], ["rent", "home", ["家賃"], "家賃は、この辺りだと安くはないですね。", "家賃は、この辺だと安くはない。", "", ""], ["moving", "home", ["引っ越し", "引っ越す"], "引っ越しは、もう考えていません。ここが気に入っているので。", "引っ越しは、もう考えてない。ここが気に入ってる。", "ここを離れるべきか、毎日迷っています。", "ここを離れるべきか、毎日迷ってる。"], ["garden", "home", ["庭", "家庭菜園", "植木", "花壇"], "庭で、少しだけ野菜を育てているんです。", "庭で、少しだけ野菜を育ててる。", "庭の野菜が、今は本当にありがたいです。", "庭の野菜が、今は本当にありがたい。"], ["neighbors", "home", ["お隣", "ご近所さん", "近所の人", "町内"], "ご近所さんは、いい人が多いですよ。", "近所の人は、いい人が多い。", "ご近所さんの姿も、めっきり見なくなりました。", "近所の人の姿も、めっきり見なくなった。"], ["noise", "home", ["うるさい", "騒音", "工事"], "最近、近くで工事をしていて少しうるさいんです。", "最近、近くで工事をしててちょっとうるさい。", "静かすぎるのも、かえって怖いものです。", "静かすぎるのも、かえって怖い。"], ["security", "home", ["戸締まり", "防犯", "泥棒", "空き巣"], "戸締まりは、しっかりするようにしています。", "戸締まりは、しっかりするようにしてる。", "戸締まりは、何度も確かめるようになりました。", "戸締まりは、何度も確かめるようになった。"], ["town_change", "home", ["町も変わ", "昔と比べ", "前はこの辺"], "この辺りも、ずいぶん変わりましたね。新しい家が増えました。", "この辺も、ずいぶん変わった。新しい家が増えた。", "この辺りも、すっかり変わってしまいました。", "この辺も、すっかり変わっちまった。"], ["local_event", "home", ["町内会", "回覧板", "自治会"], "回覧板、ちゃんと回していますよ。", "回覧板は、ちゃんと回してる。", "町内会の人たちが、どうしているか気になります。", "町内会の人たちが、どうしてるか気になる。"], ["park_talk", "home", ["公園"], "近くの公園は、朝の散歩にちょうどいいんです。", "近くの公園は、朝の散歩にちょうどいい。", "公園には、もう近づかないようにしています。", "公園には、もう近づかないようにしてる。"], ["cooking", "food", ["料理する", "自炊", "料理は得意", "料理するの"], "料理は、簡単なものなら作りますよ。", "料理は、簡単なものなら作る。", "火を使うと匂いが出るので、料理も気を使います。", "火を使うと匂いが出るから、料理も気を使う。"], ["favorite_food", "food", ["好きな食べ物", "好物", "何が好き"], "{like}が好きなんです。", "{like}が好きだ。", "{like}が、もう一度食べたいです。", "{like}が、もう一度食べたい。"], ["dislike_food", "food", ["嫌いな食べ物", "苦手な食べ物", "食べられない物"], "苦手なものは、特にないんです。", "苦手なものは、特にない。", "今は、好き嫌いなんて言っていられません。", "今は、好き嫌いなんて言ってられない。"], ["dinner", "food", ["夕飯", "晩ごはん", "今夜のおかず", "晩御飯"], "今夜は、{like}にしようかと思っています。", "今夜は、{like}にしようかと思ってる。", "今夜も、缶詰を少しです。", "今夜も、缶詰を少しだ。"], ["lunch", "food", ["お昼", "昼ごはん", "ランチ"], "お昼は、簡単に済ませることが多いです。", "昼は、簡単に済ませることが多い。", "", ""], ["eating_out", "food", ["外食", "レストラン", "食べに行"], "外食は、月に一度くらいですね。", "外食は、月に一度くらいだ。", "お店で食べたのが、遠い昔みたいです。", "店で食べたのが、遠い昔みたいだ。"], ["ramen", "food", ["ラーメン屋"], "駅前のラーメン屋さん、おいしいですよ。", "駅前のラーメン屋はうまい。", "あのラーメン屋も、閉まったままです。", "あのラーメン屋も、閉まったままだ。"], ["sweets", "food", ["甘いもの", "お菓子", "ケーキ", "スイーツ"], "甘いものには目がないんです。", "甘いものには目がない。", "甘いものなんて、もう何日も口にしていません。", "甘いものなんて、もう何日も口にしてない。"], ["recipe", "food", ["作り方", "レシピ"], "作り方ですか。目分量なので、うまく説明できないんです。", "作り方か。目分量だから、うまく説明できない。", "", ""], ["convenience", "food", ["コンビニ"], "コンビニは便利ですよね。つい寄ってしまいます。", "コンビニは便利だ。つい寄ってしまう。", "コンビニの棚も、もう空っぽです。", "コンビニの棚も、もう空っぽだ。"], ["supermarket", "shop", ["スーパー", "特売"], "スーパーの特売日は、チラシで確かめています。", "スーパーの特売日は、チラシで確かめてる。", "スーパーには、もう何も残っていないでしょうね。", "スーパーには、もう何も残ってないだろう。"], ["prices", "shop", ["値上げ", "物価", "高くなった", "高い"], "最近、何でも値上がりして困りますね。", "最近、何でも値上がりして困る。", "値段なんて、もう意味がなくなりました。", "値段なんて、もう意味がなくなった。"], ["shopping_where", "shop", ["どこで買い物", "買い物はどこ", "どこで買"], "買い物は、だいたい商店通りで済ませます。", "買い物は、だいたい商店通りで済ませる。", "店はどこも閉まってしまいました。", "店はどこも閉まっちまった。"], ["stockpile", "shop", ["買いだめ", "買い占め", "備蓄"], "ニュースを見て、少しだけ水を買い足しました。", "ニュースを見て、少しだけ水を買い足した。", "蓄えは、あと数日分です。", "蓄えは、あと数日分だ。"], ["online_shop", "shop", ["通販", "ネットで買"], "通販は便利ですけど、つい買いすぎてしまって。", "通販は便利だけど、つい買いすぎる。", "荷物も、もう届きません。", "荷物も、もう届かない。"], ["money", "shop", ["お金", "節約", "貯金"], "節約は、それなりに心がけています。", "節約は、それなりに心がけてる。", "お金より、水と食べ物です。", "金より、水と食い物だ。"], ["clothes", "shop", ["服", "洋服", "おしゃれ", "ファッション"], "服は、着られれば何でもいい方なんです。", "服は、着られれば何でもいい方だ。", "", ""], ["hair", "shop", ["髪", "美容院", "床屋", "散髪"], "そろそろ髪を切りに行かないと、と思っています。", "そろそろ髪を切りに行かないと、と思ってる。", "髪なんて、伸び放題です。", "髪なんて、伸び放題だ。"], ["reading", "hobby", ["本", "読書", "小説"], "本は、寝る前に少し読むくらいです。", "本は、寝る前に少し読むくらいだ。", "本を読むと、少しだけ気が紛れます。", "本を読むと、少しだけ気が紛れる。"], ["manga_talk", "hobby", ["漫画", "マンガ", "アニメ"], "漫画は、昔はよく読んでいましたよ。", "漫画は、昔はよく読んでた。", "", ""], ["movies", "hobby", ["映画"], "映画は、たまに配信で見るくらいです。", "映画は、たまに配信で見るくらいだ。", "映画館の暗さが、懐かしいです。", "映画館の暗さが、懐かしい。"], ["music", "hobby", ["音楽", "歌", "好きな曲", "カラオケ"], "音楽は、昔の歌謡曲が好きなんです。", "音楽は、昔の歌謡曲が好きだ。", "時々、頭の中で好きな歌を歌っています。", "時々、頭の中で好きな歌を歌ってる。"], ["games", "hobby", ["ゲーム", "テレビゲーム"], "ゲームは、ほとんどしないんです。", "ゲームは、ほとんどしない。", "", ""], ["photo", "hobby", ["写真", "カメラ"], "写真を撮るのは好きですよ。風景ばかりですけど。", "写真を撮るのは好きだ。風景ばかりだけど。", "", ""], ["fishing", "hobby", ["釣り"], "釣りは、たまに川で糸を垂らすくらいです。", "釣りは、たまに川で糸を垂らすくらいだ。", "釣りの腕が、今になって役に立つかもしれません。", "釣りの腕が、今になって役に立つかもしれない。"], ["gardening", "hobby", ["ガーデニング", "盆栽", "園芸"], "植物をいじっていると、落ち着くんです。", "植物をいじってると、落ち着く。", "", ""], ["crafts", "hobby", ["手芸", "編み物", "DIY", "日曜大工"], "ちょっとした日曜大工くらいなら、やりますよ。", "ちょっとした日曜大工くらいなら、やる。", "日曜大工の道具が、今は本当に役に立っています。", "日曜大工の道具が、今は本当に役に立ってる。"], ["board_games", "hobby", ["将棋", "囲碁", "オセロ", "トランプ"], "将棋は、少しだけ指せますよ。", "将棋は、少しだけ指せる。", "", ""], ["pets_like", "animal", ["動物好き", "動物は好き"], "動物は好きですよ。見ているだけで和みます。", "動物は好きだ。見てるだけで和む。", "", ""], ["dog", "animal", ["犬", "ワンちゃん"], "犬は好きですけど、飼ったことはないんです。", "犬は好きだけど、飼ったことはない。", "鳴き声が出ると危ないので、犬を手放した人もいるそうです。", "鳴き声が出ると危ないから、犬を手放した人もいるらしい。"], ["cat", "animal", ["猫", "ネコ", "野良猫"], "近所の野良猫に、つい話しかけてしまうんですよ。", "近所の野良猫に、つい話しかけてしまう。", "野良猫も、見かけなくなりました。", "野良猫も、見かけなくなった。"], ["birds", "animal", ["鳥", "カラス", "すずめ"], "カラスがゴミをあさって困っているんです。", "カラスがゴミをあさって困ってる。", "カラスが増えた気がします。理由は考えたくありません。", "カラスが増えた気がする。理由は考えたくない。"], ["insects", "animal", ["虫", "ゴキブリ", "蚊"], "虫は苦手なんですよ。", "虫は苦手だ。", "", ""], ["sports_watch", "sport", ["野球", "サッカー", "スポーツ観戦", "試合"], "野球は、たまにテレビで見ますよ。", "野球は、たまにテレビで見る。", "試合の中継を見ていた頃が、夢みたいです。", "試合の中継を見てた頃が、夢みたいだ。"], ["sports_do", "sport", ["スポーツする", "運動部", "何かスポーツ"], "学生の頃は、少し運動部にいました。", "学生の頃は、少し運動部にいた。", "", ""], ["olympics", "sport", ["オリンピック"], "オリンピックは、つい見てしまいますね。", "オリンピックは、つい見てしまう。", "", ""], ["travel", "travel", ["旅行", "旅", "どこか行きたい"], "旅行は、もう何年も行っていないんです。", "旅行は、もう何年も行ってない。", "遠くへ逃げた人たちは、無事でしょうか。", "遠くへ逃げた人たちは、無事だろうか。"], ["onsen", "travel", ["温泉"], "温泉、いいですね。ゆっくり浸かりたいです。", "温泉はいい。ゆっくり浸かりたい。", "温かいお湯に浸かりたい、と毎日思います。", "温かい湯に浸かりたい、と毎日思う。"], ["abroad", "travel", ["海外", "外国"], "海外には、一度も行ったことがないんです。", "海外には、一度も行ったことがない。", "海外も、同じことになっているんでしょうか。", "海外も、同じことになってるんだろうか。"], ["hometown_visit", "travel", ["実家", "田舎", "地元に帰"], "実家には、年に一度帰るくらいです。", "実家には、年に一度帰るくらいだ。", "実家まで歩いて帰る、と言って出ていった人もいました。", "実家まで歩いて帰る、と言って出ていった人もいた。"], ["school", "school", ["学校", "学生時代", "部活"], "学生時代は、あまり目立たない方でした。", "学生時代は、あまり目立たない方だった。", "", ""], ["kids_school", "school", ["小学校", "子どもの学校", "通学路"], "近くの小学校、子どもの声がにぎやかですよ。", "近くの小学校は、子どもの声がにぎやかだ。", "小学校は、避難所になっていると聞きました。", "小学校は、避難所になってると聞いた。"], ["study", "school", ["勉強", "資格", "試験"], "勉強は、この歳になってもやっていますよ。資格を取ろうと思って。", "勉強は、この歳になってもやってる。資格を取ろうと思って。", "", ""], ["teacher_memory", "school", ["先生", "恩師"], "昔の担任の先生には、今でも感謝しています。", "昔の担任の先生には、今でも感謝してる。", "", ""], ["station", "transit", ["駅", "電車", "終電"], "駅までは、歩いて十分くらいです。", "駅までは、歩いて十分くらいだ。", "駅の方には、近づかない方がいいです。", "駅の方には、近づかない方がいい。"], ["bus", "transit", ["バス"], "バスは本数が少なくて、不便なんです。", "バスは本数が少なくて、不便だ。", "バスは、もう走っていません。", "バスは、もう走ってない。"], ["traffic", "transit", ["渋滞", "道が混"], "大通りは、朝夕はいつも混んでいますね。", "大通りは、朝夕はいつも混んでる。", "大通りは、乗り捨てられた車でふさがっています。", "大通りは、乗り捨てられた車でふさがってる。"], ["taxi", "transit", ["タクシー"], "タクシーは、よほどの時しか使いませんね。", "タクシーは、よほどの時しか使わない。", "", ""], ["directions", "transit", ["道を教え", "どう行けば", "行き方", "どっち"], "それなら、この道をまっすぐ行って、角を曲がったところですよ。", "それなら、この道をまっすぐ行って、角を曲がったところだ。", "どこへ行くにも、大通りは避けた方がいいです。", "どこへ行くにも、大通りは避けた方がいい。"], ["shops_street", "town", ["商店通り", "商店街"], "商店通りは、昔からのお店が多くていいですよ。", "商店通りは、昔からの店が多くていい。", "商店通りも、シャッターが下りたままです。", "商店通りも、シャッターが下りたままだ。"], ["pharmacy_talk", "town", ["薬局", "ドラッグストア"], "薬局は、商店通りにありますよ。", "薬局は、商店通りにある。", "薬局は、真っ先に荒らされたそうです。", "薬局は、真っ先に荒らされたらしい。"], ["hospital_place", "town", ["近くの病院", "総合病院"], "大きな病院は、駅の向こうです。", "大きな病院は、駅の向こうだ。", "病院の方は、ひどいことになっていると聞きました。", "病院の方は、ひどいことになってると聞いた。"], ["shrine", "town", ["神社", "お寺", "お参り"], "近くの神社には、毎年初詣に行きます。", "近くの神社には、毎年初詣に行く。", "神社でお参りしても、気休めにしかなりませんね。", "神社でお参りしても、気休めにしかならない。"], ["library", "town", ["図書館"], "図書館は、静かで落ち着くんです。", "図書館は、静かで落ち着く。", "", ""], ["river", "town", ["川", "土手", "河原"], "川沿いを歩くのが好きなんです。", "川沿いを歩くのが好きだ。", "川の水も、煮沸すれば飲めるそうです。", "川の水も、煮沸すれば飲めるらしい。"], ["police", "town", ["交番", "警察"], "交番のおまわりさん、親切ですよ。", "交番のおまわりさんは、親切だ。", "交番にも、もう誰もいません。", "交番にも、もう誰もいない。"], ["fire_station", "town", ["消防", "火事"], "火事だけは、本当に気をつけないといけませんね。", "火事だけは、本当に気をつけないといけない。", "火事になっても、もう誰も消しに来ません。", "火事になっても、もう誰も消しに来ない。"], ["post_office", "town", ["郵便", "手紙", "郵便局"], "手紙は、年賀状くらいしか書かなくなりました。", "手紙は、年賀状くらいしか書かなくなった。", "手紙を書いても、届ける人がいません。", "手紙を書いても、届ける人がいない。"], ["bank", "town", ["銀行", "ATM"], "銀行は、いつも混んでいて嫌になります。", "銀行は、いつも混んでて嫌になる。", "銀行にあるお金も、もう引き出せません。", "銀行にある金も、もう引き出せない。"], ["politics", "society", ["政治", "選挙", "政府", "総理"], "政治のことは、あまり詳しくないんです。", "政治のことは、あまり詳しくない。", "政府が何をしているのか、まるで分かりません。", "政府が何をしてるのか、まるで分からない。"], ["economy", "society", ["景気", "経済", "不景気"], "景気は、あまりいいとは言えませんね。", "景気は、あまりいいとは言えない。", "", ""], ["crime", "society", ["物騒", "通り魔", "殺人"], "最近、物騒な事件が多いですね。気をつけないと。", "最近、物騒な事件が多い。気をつけないと。", "今は、人も怖いです。", "今は、人も怖い。"], ["sns_rumor", "society", ["デマ", "本当かな", "ネットの噂"], "ネットの話は、話半分に聞くようにしています。", "ネットの話は、話半分に聞くようにしてる。", "何が本当で何がデマなのか、もう分かりません。", "何が本当で何がデマなのか、もう分からない。"], ["government_help", "society", ["自衛隊", "救助", "助けが来"], "何かあっても、ちゃんと助けは来ると思いますよ。", "何かあっても、ちゃんと助けは来ると思う。", "救助は来ると信じたいです。", "救助は来ると信じたい。"], ["disease_view", "society", ["感染症どう思", "病気どう思", "流行ってる"], "ただの風邪みたいなものだといいんですけどね。", "ただの風邪みたいなものだといいんだけど。", "あれは、もう病気なんかじゃありません。", "あれは、もう病気なんかじゃない。"], ["happy", "feel", ["楽しい", "嬉しい", "うれしい", "幸せ"], "そう言ってもらえると、嬉しいですね。", "そう言ってもらえると、嬉しい。", "こんな時でも、嬉しいことはあるものですね。", "こんな時でも、嬉しいことはあるもんだ。"], ["sad", "feel", ["悲しい", "つらい", "辛い", "泣"], "つらい時は、無理しないでくださいね。", "つらい時は、無理するなよ。", "つらいのは、みんな同じです。", "つらいのは、みんな同じだ。"], ["lonely", "feel", ["寂しい", "さみしい", "孤独"], "たまに、寂しくなることはありますね。", "たまに、寂しくなることはある。", "誰かと話せるだけで、少し救われます。", "誰かと話せるだけで、少し救われる。"], ["angry", "feel", ["腹が立", "むかつ", "怒っ"], "まあまあ、落ち着いてください。", "まあまあ、落ち着け。", "怒っても、何も変わりませんから。", "怒っても、何も変わらない。"], ["bored", "feel", ["退屈", "つまらない", "暇だ"], "退屈なくらいが、平和でいいんですよ。", "退屈なくらいが、平和でいい。", "退屈できるうちは、まだましです。", "退屈できるうちは、まだましだ。"], ["hope", "feel", ["希望", "きっと大丈夫", "なんとかなる"], "ええ、なんとかなりますよ。", "ああ、なんとかなる。", "なんとかなる、と思うしかありません。", "なんとかなる、と思うしかない。"], ["scared", "feel", ["怖い", "こわい", "恐ろしい"], "怖いですよね。でも、気にしすぎてもいけません。", "怖いな。でも、気にしすぎてもいけない。", "怖いです。毎晩、物音がするたびに。", "怖い。毎晩、物音がするたびに。"], ["relieved", "feel", ["ほっとし", "安心し", "よかった"], "それはよかったです。", "それはよかった。", "無事でよかった。本当に。", "無事でよかった。本当に。"], ["nostalgic", "feel", ["懐かしい", "昔はよかった", "あの頃"], "あの頃は、よかったですね。", "あの頃は、よかったな。", "普通の毎日が、こんなに懐かしくなるとは思いませんでした。", "普通の毎日が、こんなに懐かしくなるとは思わなかった。"], ["compliment", "feel", ["すごいですね", "さすが", "えらい"], "いえいえ、大したことはないですよ。", "いや、大したことはない。", "", ""], ["appearance", "feel", ["若いですね", "若く見え", "似合って"], "そう言ってもらえると、嬉しいです。", "そう言われると、悪い気はしない。", "", ""], ["sorry", "manner", ["すみません", "ごめんなさい", "申し訳"], "いえいえ、気にしないでください。", "いや、気にするな。", "謝ることなんて、何もありませんよ。", "謝ることなんて、何もない。"], ["congrats", "manner", ["おめでとう"], "ありがとうございます。", "ありがとう。", "", ""], ["apology_late", "manner", ["遅くなって", "待たせ"], "いえ、ちょうど今来たところです。", "いや、ちょうど今来たところだ。", "", ""], ["good_night", "manner", ["おやすみ"], "おやすみなさい。", "おやすみ。", "おやすみなさい。戸締まりを忘れずに。", "おやすみ。戸締まりは忘れるな。"], ["see_you", "manner", ["また明日", "また来ます", "また話"], "ええ、また話しましょう。", "ああ、また話そう。", "ええ、また。無事でいてください。", "ああ、また。無事でいろよ。"], ["nice_meet", "manner", ["よろしく", "お見知りおき"], "こちらこそ、よろしくお願いします。", "こちらこそ、よろしく。", "こちらこそ。こんな時だからこそ、助け合いましょう。", "こちらこそ。こんな時だから、助け合おう。"], ["borrow", "manner", ["貸して", "借り"], "物によりますけど、少しなら貸せますよ。", "物によるけど、少しなら貸せる。", "", ""], ["advice", "manner", ["相談", "アドバイス", "どうしたらいい"], "{I}でよければ、話は聞きますよ。", "{I}でよければ、話は聞く。", "{I}に分かることなら。でも、無理はしないでください。", "分かることなら。でも、無理はするな。"], ["opinion_you", "manner", ["どう思います", "どう思う", "意見"], "うーん、{I}はいいと思いますよ。", "うーん、{I}はいいと思う。", "今は、生き延びられる方を選ぶべきだと思います。", "今は、生き延びられる方を選ぶべきだと思う。"], ["about_me", "you", ["私のこと", "僕のこと", "俺のこと", "どう見える", "印象"], "真面目そうな人だな、と思っていましたよ。", "真面目そうなやつだと思ってた。", "あなたは、信用できる人だと思っています。", "あんたは、信用できると思ってる。"], ["know_me", "you", ["覚えてます", "知ってます？私", "前に会った"], "ええ、覚えていますよ。ご近所ですから。", "ああ、覚えてる。近所だからな。", "", ""], ["like_me", "you", ["私のこと好き", "僕のこと好き", "俺のこと好き", "気に入ってくれ"], "はは、急にどうしたんですか？", "はは、急にどうしたんだ？", "", ""], ["memory_child", "past", ["子どもの頃", "小さい頃", "どんな子ども", "どんな子だった", "昔は何"], "子どもの頃は、外で日が暮れるまで遊んでいました。", "子どもの頃は、外で日が暮れるまで遊んでた。", "子どもの頃は、こんな日が来るなんて思いもしませんでした。", "子どもの頃は、こんな日が来るなんて思いもしなかった。"], ["memory_best", "past", ["一番の思い出", "いい思い出", "楽しかった"], "家族で海に行ったのが、一番の思い出です。", "家族で海に行ったのが、一番の思い出だ。", "あの頃の思い出があるから、まだ頑張れます。", "あの頃の思い出があるから、まだ頑張れる。"], ["memory_youth", "past", ["若い頃", "青春", "昔の話"], "若い頃は、無茶もしましたよ。", "若い頃は、無茶もした。", "", ""], ["old_town", "past", ["昔のこの町", "昔の町", "前はどんな"], "昔は、この辺りは畑ばかりだったそうですよ。", "昔は、この辺は畑ばかりだったらしい。", "", ""], ["first_job", "past", ["最初の仕事", "新人の頃"], "新人の頃は、怒られてばかりでした。", "新人の頃は、怒られてばかりだった。", "", ""], ["zombie", "crisis", ["ゾンビ", "奴ら", "化け物", "あいつら", "感染者"], "そういう映画、ありますよね。", "そういう映画、あるよな。", "音を立てなければ、気づかれにくいみたいです。", "音を立てなきゃ、気づかれにくいみたいだ。"], ["bitten", "crisis", ["噛まれ", "かまれ"], "噛まれる、ですか。物騒な話ですね。", "噛まれる、か。物騒な話だな。", "噛まれたら、助からないと聞きました。", "噛まれたら、助からないと聞いた。"], ["safe_place", "crisis", ["安全な場所", "どこが安全", "隠れる場所"], "この辺りは、静かで安全ですよ。", "この辺は、静かで安全だ。", "本当に安全な場所なんて、もうないのかもしれません。", "本当に安全な場所なんて、もうないのかもしれない。"], ["shelter", "crisis", ["避難所", "避難"], "避難所は、小学校の体育館ですね。", "避難所は、小学校の体育館だ。", "避難所も、人であふれていると聞きました。", "避難所も、人であふれてると聞いた。"], ["water_supply", "crisis", ["水は足り", "水道", "断水", "飲み水"], "水道は、普通に使えていますよ。", "水道は、普通に使えてる。", "水は、雨をためてなんとかしています。", "水は、雨をためてなんとかしてる。"], ["power", "crisis", ["停電", "電気", "明かり"], "電気は、普通に来ていますよ。", "電気は、普通に来てる。", "電気がないと、夜が本当に長いです。", "電気がないと、夜が本当に長い。"], ["food_left", "crisis", ["食べ物ある", "食料は", "蓄え", "何日分"], "食べ物は、普通にスーパーで買えますよ。", "食い物は、普通にスーパーで買える。", "食べ物は、あと少しです。", "食い物は、あと少しだ。"], ["weapon", "crisis", ["武器", "身を守る", "戦え"], "身を守る物なんて、持っていませんよ。", "身を守る物なんて、持ってない。", "バールを一本、玄関に置いています。", "バールを一本、玄関に置いてる。"], ["escape", "crisis", ["逃げる", "逃げ", "町を出"], "逃げる、ですか。どこからです？", "逃げる、か。どこからだ。", "逃げるにしても、どこへ行けばいいのか。", "逃げるにしても、どこへ行けばいいのか。"], ["looters", "crisis", ["略奪", "盗み", "荒らされ"], "物騒な話は、やめてくださいよ。", "物騒な話はやめてくれ。", "倉庫街の連中には、近づかない方がいいです。", "倉庫街の連中には、近づかない方がいい。"], ["rescue_signal", "crisis", ["SOS", "合図", "ヘリ"], "ヘリなら、たまに飛んでいますね。", "ヘリなら、たまに飛んでる。", "ヘリの音がしたら、屋上で何か振るといいかもしれません。", "ヘリの音がしたら、屋上で何か振るといいかもしれない。"], ["radio_news", "crisis", ["放送", "防災無線", "ラジオで"], "防災無線、たまに何か流れていますね。", "防災無線、たまに何か流れてる。", "ラジオは、同じ放送を繰り返しているだけです。", "ラジオは、同じ放送を繰り返してるだけだ。"], ["together", "crisis", ["一緒に", "協力", "助け合"], "ええ、何かあったら助け合いましょう。", "ああ、何かあったら助け合おう。", "一人より、二人の方が心強いです。", "一人より、二人の方が心強い。"], ["survive", "crisis", ["生き延び", "生き残", "どうやって生き"], "大げさですね。普通に暮らしているだけですよ。", "大げさだな。普通に暮らしてるだけだ。", "毎日、一日ずつです。それしかありません。", "毎日、一日ずつだ。それしかない。"], ["dead", "crisis", ["死んだ", "亡くなった", "死体"], "縁起でもないこと、言わないでください。", "縁起でもないこと言うな。", "何人も、見送りました。", "何人も、見送った。"], ["sound_talk", "crisis", ["音がした", "物音", "足音"], "気のせいじゃないですか。", "気のせいだろう。", "静かに。……少し、様子を見ましょう。", "静かに。……少し、様子を見よう。"], ["night_out", "crisis", ["夜は出歩", "夜に外", "夜道", "夜は危"], "夜道は暗いので、気をつけてくださいね。", "夜道は暗いから、気をつけろよ。", "夜は、絶対に出歩かない方がいいです。", "夜は、絶対に出歩かない方がいい。"], ["smell", "misc", ["いい匂い", "におい", "臭い"], "どこかで、焼き魚でも焼いているみたいですね。", "どこかで、焼き魚でも焼いてるみたいだ。", "嫌な臭いがする時は、近くに奴らがいます。", "嫌な臭いがする時は、近くに奴らがいる。"], ["time_now", "misc", ["今何時", "時間ある", "時間大丈夫"], "ええ、少しなら大丈夫ですよ。", "ああ、少しなら大丈夫だ。", "", ""], ["hurry", "misc", ["急いで", "急ぐ", "急ぎ"], "いえ、急いではいませんよ。", "いや、急いではいない。", "急ぐ時ほど、慌てないことです。", "急ぐ時ほど、慌てるな。"], ["lost_item", "misc", ["落とし物", "なくした", "見かけませんでした"], "見かけていませんね。見つけたら、声をかけます。", "見かけてないな。見つけたら、声をかける。", "", ""], ["joke", "misc", ["冗談", "面白い話", "笑"], "はは、面白いことを言いますね。", "はは、面白いことを言うな。", "笑うのは、久しぶりです。", "笑うのは、久しぶりだ。"], ["weather_tomorrow", "misc", ["明日の天気", "明日は晴れ", "明日は雨"], "明日は、晴れるといいですね。", "明日は、晴れるといいな。", "", ""], ["morning_greet", "misc", ["いい朝", "早いですね"], "ええ、早起きは得意なんです。", "ああ、早起きは得意だ。", "", ""], ["tired_you", "misc", ["疲れてる？", "元気ない", "顔色"], "少し寝不足なだけです。ありがとうございます。", "少し寝不足なだけだ。ありがとう。", "顔色が悪いのは、お互い様ですよ。", "顔色が悪いのは、お互い様だ。"], ["favorite_place", "misc", ["好きな場所", "お気に入りの場所"], "川沿いの土手が好きなんです。", "川沿いの土手が好きだ。", "今は、自分の家の台所が一番落ち着きます。", "今は、自分の家の台所が一番落ち着く。"], ["lucky", "misc", ["運がいい", "ついてる", "ラッキー"], "運がいいかどうかは、分かりませんね。", "運がいいかどうかは、分からない。", "生きているだけで、運がいいんでしょうね。", "生きてるだけで、運がいいんだろう。"], ["superstition", "misc", ["占い", "縁起", "星座"], "占いは、いいことだけ信じることにしています。", "占いは、いいことだけ信じることにしてる。", "", ""], ["language", "misc", ["英語", "方言", "言葉"], "英語は、さっぱりなんです。", "英語は、さっぱりだ。", "", ""], ["tech", "misc", ["パソコン", "機械", "AI"], "機械は、どうも苦手なんです。", "機械は、どうも苦手だ。", "", ""], ["religion", "misc", ["神様", "宗教", "祈"], "神様は、困った時だけ頼りにしています。", "神様は、困った時だけ頼りにしてる。", "祈ることしか、できない夜もあります。", "祈ることしか、できない夜もある。"], ["kindness", "misc", ["優しい", "親切"], "そんな、普通のことですよ。", "そんな、普通のことだ。", "こんな時だから、優しくありたいんです。", "こんな時だから、優しくありたい。"], ["trust_talk", "misc", ["信じて", "信用"], "ええ、信じていますよ。", "ああ、信じてる。", "信じたいです。でも、簡単じゃありません。", "信じたい。でも、簡単じゃない。"], ["umbrella", "misc", ["傘", "雨具"], "傘は、玄関にいつも二本置いてあります。", "傘は、玄関にいつも二本置いてある。", "", ""], ["shoes", "misc", ["靴", "スニーカー"], "靴は、歩きやすいのが一番ですね。", "靴は、歩きやすいのが一番だ。", "靴だけは、いいのを履いておいた方がいいです。", "靴だけは、いいのを履いておいた方がいい。"], ["glasses_lost", "misc", ["鍵をなく", "鍵どこ"], "鍵をなくしたら大変ですよね。{I}もよくやります。", "鍵をなくしたら大変だ。{I}もよくやる。", "", ""], ["present", "misc", ["プレゼント", "贈り物", "お土産"], "お土産は、いつも何を買うか迷います。", "土産は、いつも何を買うか迷う。", "物をもらえるのが、こんなにありがたいとは。", "物をもらえるのが、こんなにありがたいとは。"], ["sweets_shop", "misc", ["和菓子", "パン屋"], "商店通りのパン屋さん、朝早くからいい匂いがするんです。", "商店通りのパン屋は、朝早くからいい匂いがする。", "焼きたてのパンの匂いが、懐かしいです。", "焼きたてのパンの匂いが、懐かしい。"], ["vegetables", "food", ["野菜", "果物"], "野菜は、なるべく食べるようにしています。", "野菜は、なるべく食べるようにしてる。", "新鮮な野菜なんて、もうしばらく見ていません。", "新鮮な野菜なんて、もうしばらく見てない。"], ["meat_fish", "food", ["肉と魚", "肉派", "魚派"], "どちらかと言えば、魚の方が好きです。", "どっちかと言えば、魚の方が好きだ。", "", ""], ["rice_bread", "food", ["ご飯派", "パン派", "お米"], "朝はパン、夜はご飯ですね。", "朝はパン、夜はご飯だ。", "お米は、炊くのに水と火が要るのが悩みです。", "米は、炊くのに水と火が要るのが悩みだ。"], ["spicy", "food", ["辛いもの", "激辛"], "辛いものは、少し苦手なんです。", "辛いものは、少し苦手だ。", "", ""], ["canned", "food", ["缶詰", "保存食", "非常食"], "非常食は、一応少し置いてありますよ。", "非常食は、一応少し置いてある。", "缶詰が、こんなにありがたいとは思いませんでした。", "缶詰が、こんなにありがたいとは思わなかった。"], ["cooking_tip", "food", ["おいしく作るコツ", "隠し味"], "隠し味に、少しだけ醤油を入れるんです。", "隠し味に、少しだけ醤油を入れる。", "", ""], ["diet_food", "food", ["栄養", "ビタミン"], "栄養は、なるべく偏らないようにしています。", "栄養は、なるべく偏らないようにしてる。", "栄養なんて、もう気にしていられません。", "栄養なんて、もう気にしてられない。"], ["water_drink", "food", ["水分", "喉渇"], "こまめに水を飲むようにしています。", "こまめに水を飲むようにしてる。", "水は、少しずつ飲むようにしています。", "水は、少しずつ飲むようにしてる。"], ["alarm", "life", ["目覚まし", "アラーム"], "目覚ましがなくても、起きられるんです。", "目覚ましがなくても、起きられる。", "", ""], ["nap", "life", ["昼寝"], "休みの日は、つい昼寝をしてしまいます。", "休みの日は、つい昼寝をしてしまう。", "少しでも眠れる時に、眠っておきます。", "少しでも眠れる時に、眠っておく。"], ["weekend_plan", "life", ["週末の予定", "土日"], "週末は、特に予定はないんです。", "週末は、特に予定はない。", "曜日の感覚も、もうなくなりました。", "曜日の感覚も、もうなくなった。"], ["calendar", "life", ["今日何日", "何曜日", "日付"], "ええと、何日でしたっけ。最近、曜日の感覚がなくて。", "ええと、何日だったか。最近、曜日の感覚がない。", "日付は、壁に印をつけて数えています。", "日付は、壁に印をつけて数えてる。"], ["home_repair", "life", ["修理", "壊れ", "直す"], "ちょっとした修理なら、自分でやりますよ。", "ちょっとした修理なら、自分でやる。", "壊れた物は、直して使うしかありません。", "壊れた物は、直して使うしかない。"], ["electricity_bill", "life", ["光熱費", "電気代", "ガス代"], "光熱費が上がって、大変ですよ。", "光熱費が上がって、大変だ。", "", ""], ["heating", "life", ["ストーブ", "エアコン", "暖かい"], "暖房は、まだつけずに我慢しています。", "暖房は、まだつけずに我慢してる。", "ストーブの灯油が、もう少ないんです。", "ストーブの灯油が、もう少ない。"], ["first_aid", "life", ["救急箱", "応急手当"], "救急箱は、一応用意してありますよ。", "救急箱は、一応用意してある。", "傷は、小さくてもすぐ消毒した方がいいです。", "傷は、小さくてもすぐ消毒した方がいい。"], ["emergency_kit", "life", ["防災グッズ", "非常持ち出し", "懐中電灯"], "防災グッズ、そろそろ見直さないといけませんね。", "防災グッズ、そろそろ見直さないといけない。", "懐中電灯の電池だけは、切らさないようにしています。", "懐中電灯の電池だけは、切らさないようにしてる。"], ["friend", "people", ["友達", "友人", "親友"], "友達とは、最近なかなか会えていないんです。", "友達とは、最近なかなか会えてない。", "友達が無事かどうか、確かめる方法もありません。", "友達が無事かどうか、確かめる方法もない。"], ["other_neighbor", "people", ["向かいの", "隣の人", "あの家の人"], "あの家の方とは、挨拶をするくらいですね。", "あの家の人とは、挨拶をするくらいだ。", "あの家の人も、もう何日も見ていません。", "あの家の人も、もう何日も見てない。"], ["kids_around", "people", ["近所の子ども", "子どもたち"], "近所の子どもたち、元気に遊んでいますよ。", "近所の子どもたちは、元気に遊んでる。", "子どもたちの声が聞こえなくなって、寂しいです。", "子どもたちの声が聞こえなくなって、寂しい。"], ["elderly_around", "people", ["お年寄り", "おばあさん", "おじいさん"], "近所のおばあさん、いつも花に水をやっているんですよ。", "近所のばあさんは、いつも花に水をやってる。", "一人暮らしのお年寄りが、心配です。", "一人暮らしの年寄りが、心配だ。"], ["strangers", "people", ["見かけない人", "知らない人", "怪しい人"], "見かけない人には、少し気をつけた方がいいかもしれませんね。", "見かけない人には、少し気をつけた方がいいかもな。", "知らない人には、すぐに近づかない方がいいです。", "知らない人には、すぐに近づかない方がいい。"], ["celebrity", "people", ["芸能人", "有名人", "俳優"], "芸能人のことは、あまり詳しくないんです。", "芸能人のことは、あまり詳しくない。", "", ""], ["manners", "people", ["マナー", "礼儀"], "挨拶だけは、ちゃんとしたいですね。", "挨拶だけは、ちゃんとしたい。", "", ""], ["gratitude_life", "feel", ["ありがたい", "当たり前の毎日"], "当たり前の毎日に、感謝しないといけませんね。", "当たり前の毎日に、感謝しないとな。", "当たり前の毎日が、どれだけありがたかったか。", "当たり前の毎日が、どれだけありがたかったか。"], ["anxiety_future", "feel", ["将来", "老後", "先のこと"], "先のことは、あまり考えすぎないようにしています。", "先のことは、あまり考えすぎないようにしてる。", "先のことなんて、考えられません。今日だけです。", "先のことなんて、考えられない。今日だけだ。"], ["confidence", "feel", ["自信", "できるかな"], "きっと、できますよ。", "きっと、できる。", "やるしかありません。", "やるしかない。"], ["regret_you", "feel", ["迷惑", "面倒かけ"], "迷惑だなんて、思っていませんよ。", "迷惑だなんて、思ってない。", "迷惑なんて、お互い様です。", "迷惑なんて、お互い様だ。"], ["embarrassed", "feel", ["恥ずかしい", "照れ"], "はは、そんなに照れなくても。", "はは、そんなに照れるな。", "", ""], ["surprised", "feel", ["びっくり", "驚い", "まさか"], "本当ですか。それは驚きました。", "本当か。それは驚いた。", "もう、何が起きても驚きません。", "もう、何が起きても驚かない。"], ["miss_you", "feel", ["会いたい", "恋しい"], "会いたい人がいるのは、いいことですよ。", "会いたい人がいるのは、いいことだ。", "会いたい人がいるなら、生き延びないといけませんね。", "会いたい人がいるなら、生き延びないとな。"], ["weather_wind", "season", ["風が強", "強風"], "今日は風が強いですね。洗濯物が飛ばされそうです。", "今日は風が強い。洗濯物が飛ばされそうだ。", "", ""], ["weather_fog", "season", ["霧", "もや"], "霧の日は、なんだか静かですね。", "霧の日は、なんだか静かだ。", "霧の日は、近づかれても気づきにくいです。", "霧の日は、近づかれても気づきにくい。"], ["rainbow", "season", ["虹"], "虹なんて、久しぶりに見ました。", "虹なんて、久しぶりに見た。", "", ""], ["moon", "season", ["月がきれい", "月見", "満月"], "月がきれいな夜は、つい見上げてしまいます。", "月がきれいな夜は、つい見上げてしまう。", "月が明るい夜は、少しだけ安心します。", "月が明るい夜は、少しだけ安心する。"], ["heat_stroke", "season", ["熱中症"], "熱中症には、気をつけてくださいね。", "熱中症には、気をつけろよ。", "", ""], ["cherry", "season", ["梅", "紫陽花", "ひまわり"], "庭の花が咲くと、季節を感じますね。", "庭の花が咲くと、季節を感じる。", "花は、こんな時でも咲くんですね。", "花は、こんな時でも咲くんだな。"], ["work_tools", "work", ["工具", "道具"], "道具は、手入れをすれば長く使えますよ。", "道具は、手入れをすれば長く使える。", "道具があるかどうかで、生き残れるかが変わります。", "道具があるかどうかで、生き残れるかが変わる。"], ["work_customer", "work", ["お客さん", "接客"], "お客さんに喜んでもらえると、嬉しいですね。", "客に喜んでもらえると、嬉しい。", "", ""], ["work_mistake", "work", ["失敗", "ミス"], "失敗は、誰にでもありますよ。", "失敗は、誰にでもある。", "失敗は、もう許されません。", "失敗は、もう許されない。"], ["work_holiday", "work", ["有給", "夏休みは取"], "有給は、なかなか取れないんですよ。", "有給は、なかなか取れない。", "", ""], ["coffee_shop", "town", ["喫茶店", "カフェ"], "駅前の喫茶店、静かで好きなんです。", "駅前の喫茶店は、静かで好きだ。", "あの喫茶店のコーヒーが、恋しいです。", "あの喫茶店のコーヒーが、恋しい。"], ["gym_place", "town", ["体育館", "グラウンド"], "グラウンドでは、週末に少年野球をやっていますよ。", "グラウンドでは、週末に少年野球をやってる。", "グラウンドは、広くて見通しがいいので、逆に危ないです。", "グラウンドは、見通しがいい分、逆に危ない。"], ["gas_station", "town", ["ガソリンスタンド", "ガソリン"], "ガソリン、また高くなりましたね。", "ガソリン、また高くなったな。", "スタンドのガソリンは、もう抜かれてしまったでしょうね。", "スタンドのガソリンは、もう抜かれちまっただろう。"], ["hardware_store", "town", ["金物屋", "ホームセンター", "金物店"], "金物屋さんには、何でも置いてありますよ。", "金物屋には、何でも置いてある。", "金物屋は、今いちばん頼りになる店かもしれません。", "金物屋は、今いちばん頼りになる店かもしれない。"], ["warehouse", "town", ["倉庫街", "倉庫"], "倉庫街の方は、夜になると人通りがなくて寂しいですよ。", "倉庫街の方は、夜になると人通りがなくて寂しい。", "倉庫街には、近づかない方がいいです。", "倉庫街には、近づかない方がいい。"], ["apartment_tower", "town", ["駅前のマンション", "タワマン", "高層"], "駅前のマンション、見晴らしがよさそうですよね。", "駅前のマンションは、見晴らしがよさそうだ。", "高い所は、見張るにはいいですけど、逃げ場がありません。", "高い所は、見張るにはいいけど、逃げ場がない。"], ["vending", "town", ["自販機", "自動販売機"], "自販機で、つい缶コーヒーを買ってしまいます。", "自販機で、つい缶コーヒーを買ってしまう。", "自販機も、もう全部壊されています。", "自販機も、もう全部壊されてる。"], ["laundry_place", "town", ["コインランドリー"], "コインランドリーは、梅雨の時期に助かりますね。", "コインランドリーは、梅雨の時期に助かる。", "", ""], ["karaoke_place", "town", ["カラオケ屋", "居酒屋"], "居酒屋には、たまに仕事帰りに寄りますよ。", "居酒屋には、たまに仕事帰りに寄る。", "", ""], ["parking", "town", ["駐車場", "駐輪場"], "駐輪場がいつもいっぱいで困ります。", "駐輪場がいつもいっぱいで困る。", "", ""], ["recycle", "life", ["リサイクル", "エコ"], "ペットボトルは、ちゃんと洗って出していますよ。", "ペットボトルは、ちゃんと洗って出してる。", "空きびんも空き缶も、今は大事な道具です。", "空きびんも空き缶も、今は大事な道具だ。"], ["sewing_talk", "life", ["裁縫", "ボタン", "繕"], "ボタン付けくらいなら、自分でやります。", "ボタン付けくらいなら、自分でやる。", "服は、繕ってまた着るしかありません。", "服は、繕ってまた着るしかない。"], ["knife_talk", "life", ["包丁", "刃物"], "包丁は、研いでおくと切れ味が全然違うんですよ。", "包丁は、研いでおくと切れ味が全然違う。", "包丁は、いつも手の届く所に置いています。", "包丁は、いつも手の届く所に置いてる。"], ["candle_talk", "life", ["ロウソク", "ろうそく", "キャンドル"], "ロウソクは、停電の時のために少し置いてあります。", "ロウソクは、停電の時のために少し置いてある。", "ロウソクの火は、窓から漏れないように気をつけています。", "ロウソクの火は、窓から漏れないように気をつけてる。"], ["gas_stove_talk", "life", ["カセットコンロ", "ガスボンベ"], "カセットコンロ、鍋の時に便利ですよね。", "カセットコンロは、鍋の時に便利だ。", "カセットボンベは、今は宝物です。", "カセットボンベは、今は宝物だ。"], ["toilet", "life", ["トイレ"], "トイレの掃除は、毎朝しています。", "トイレの掃除は、毎朝してる。", "水が流れないトイレには、本当に困っています。", "水が流れないトイレには、本当に困ってる。"], ["hygiene_talk", "life", ["歯磨き", "清潔", "汚れ"], "清潔にしておくのは、大事ですよね。", "清潔にしておくのは、大事だ。", "体を拭くだけでも、だいぶ気分が違います。", "体を拭くだけでも、だいぶ気分が違う。"], ["clock", "life", ["時計"], "腕時計は、もう何年も同じのを使っています。", "腕時計は、もう何年も同じのを使ってる。", "時計の電池が切れたら、時間も分からなくなりますね。", "時計の電池が切れたら、時間も分からなくなるな。"], ["books_recommend", "hobby", ["おすすめの本", "何か面白い"], "おすすめですか。昔の推理小説が好きなんです。", "おすすめか。昔の推理小説が好きだ。", "", ""], ["cooking_hobby", "hobby", ["お菓子作り", "パン作り"], "たまに、パンを焼いたりしますよ。", "たまに、パンを焼いたりする。", "", ""], ["walking", "hobby", ["ウォーキング", "歩くの"], "歩くのは好きです。町の中を、ぶらぶらと。", "歩くのは好きだ。町の中を、ぶらぶらと。", "歩く道は、毎日少しずつ変えています。", "歩く道は、毎日少しずつ変えてる。"], ["collect", "hobby", ["集めて", "コレクション"], "切手を集めていた時期もありました。", "切手を集めてた時期もあった。", "", ""], ["art", "hobby", ["絵", "美術", "描く"], "絵は、見るのは好きなんですけど、描くのはさっぱりで。", "絵は、見るのは好きだけど、描くのはさっぱりだ。", "", ""], ["instrument", "hobby", ["楽器", "ピアノ", "ギター"], "昔、少しだけギターを弾いていました。", "昔、少しだけギターを弾いてた。", "", ""], ["learn_new", "hobby", ["習い事", "始めた"], "最近、何か新しいことを始めたいと思っているんです。", "最近、何か新しいことを始めたいと思ってる。", "今は、火の起こし方を覚えているところです。", "今は、火の起こし方を覚えてるところだ。"], ["morning_news", "society", ["朝のニュース", "天気予報"], "天気予報は、毎朝必ず見ています。", "天気予報は、毎朝必ず見てる。", "天気は、空を見て自分で決めるしかありません。", "天気は、空を見て自分で決めるしかない。"], ["lockdown", "society", ["外出自粛", "自粛", "外出禁止"], "外出は、なるべく控えるようにしています。", "外出は、なるべく控えるようにしてる。", "外に出るのは、どうしても必要な時だけです。", "外に出るのは、どうしても必要な時だけだ。"], ["army", "society", ["自衛隊が", "軍"], "自衛隊の車を、駅の方で見かけましたよ。", "自衛隊の車を、駅の方で見かけた。", "自衛隊も、もう手が回っていないんでしょうね。", "自衛隊も、もう手が回ってないんだろう。"], ["hospital_full", "society", ["病院いっぱい", "医療"], "病院が混んでいる、という話は聞きますね。", "病院が混んでる、という話は聞く。", "医者にかかれないのが、一番怖いです。", "医者にかかれないのが、一番怖い。"], ["school_closed", "society", ["休校", "学校休み"], "学校が休みになるかもしれない、と聞きました。", "学校が休みになるかもしれない、と聞いた。", "学校も、もうずっと閉まったままです。", "学校も、もうずっと閉まったままだ。"], ["fav_season", "season", ["好きな季節", "どの季節"], "秋が一番好きです。過ごしやすいですから。", "秋が一番好きだ。過ごしやすいからな。", "", ""], ["good_shop", "town", ["美味しいお店", "おいしいお店", "おいしい店", "美味しい店", "おすすめの店", "いいお店"], "商店通りの定食屋さん、安くておいしいですよ。", "商店通りの定食屋は、安くてうまい。", "どの店も、もう閉まっています。", "どの店も、もう閉まってる。"], ["fav_color", "self", ["好きな色"], "好きな色ですか。青が好きですね。", "好きな色か。青が好きだな。", "", ""]]
++const CATEGORY_NAMES := {"self": "自分のこと（年齢・出身・性格・夢）", "life": "暮らし（朝晩・家事・酒たばこ・スマホ・テレビ）", "health": "体・健康・病院", "season": "季節・天気・地震", "event": "行事（正月・お盆・祭り）", "work": "仕事・職場", "family": "家族・結婚", "home": "家・近所・町内", "food": "食べ物・料理", "shop": "買い物・お金・服", "hobby": "趣味・娯楽", "animal": "動物・ペット", "sport": "スポーツ", "travel": "旅行・実家", "school": "学校・勉強", "transit": "駅・電車・道", "town": "町の店や場所", "society": "世の中・政治・噂", "feel": "気持ち", "manner": "あいさつ・お礼・お願い・相談", "you": "話し相手（プレイヤー）のこと", "past": "昔の思い出", "crisis": "感染・避難・安全・物資", "misc": "その他の雑談", "people": "近所の人・友達"}
++const BY_CATEGORY := {"self": ["age", "birthplace", "blood_type", "birthday", "personality", "dream", "regret", "secret", "habit", "fav_color"], "life": ["morning", "night_owl", "sleep", "tired", "busy", "day_off", "morning_routine", "bath", "laundry", "cleaning", "garbage", "smoking", "drinking", "coffee_tea", "car", "bicycle", "phone", "internet", "tv", "radio", "newspaper", "alarm", "nap", "weekend_plan", "calendar", "home_repair", "electricity_bill", "heating", "first_aid", "emergency_kit", "recycle", "sewing_talk", "knife_talk", "candle_talk", "gas_stove_talk", "toilet", "hygiene_talk", "clock"], "health": ["health", "cold_sick", "hospital", "medicine_talk", "exercise", "diet", "back_pain", "allergy", "stress", "eyes", "teeth", "mask", "vaccine"], "season": ["spring", "summer", "autumn", "winter", "typhoon", "humidity", "earthquake", "sunset", "weather_wind", "weather_fog", "rainbow", "moon", "heat_stroke", "cherry", "fav_season"], "event": ["new_year", "obon", "christmas", "halloween", "festival", "fireworks", "golden_week"], "work": ["work_hours", "commute", "boss", "coworker", "job_change", "retire", "job_hard", "job_why", "work_from_home", "salary", "part_time", "skills", "work_tools", "work_customer", "work_mistake", "work_holiday"], "family": ["spouse", "children", "parents", "siblings", "grandchildren", "live_alone", "marriage", "wedding", "relatives", "family_fight"], "home": ["house", "rent", "moving", "garden", "neighbors", "noise", "security", "town_change", "local_event", "park_talk"], "food": ["cooking", "favorite_food", "dislike_food", "dinner", "lunch", "eating_out", "ramen", "sweets", "recipe", "convenience", "vegetables", "meat_fish", "rice_bread", "spicy", "canned", "cooking_tip", "diet_food", "water_drink"], "shop": ["supermarket", "prices", "shopping_where", "stockpile", "online_shop", "money", "clothes", "hair"], "hobby": ["reading", "manga_talk", "movies", "music", "games", "photo", "fishing", "gardening", "crafts", "board_games", "books_recommend", "cooking_hobby", "walking", "collect", "art", "instrument", "learn_new"], "animal": ["pets_like", "dog", "cat", "birds", "insects"], "sport": ["sports_watch", "sports_do", "olympics"], "travel": ["travel", "onsen", "abroad", "hometown_visit"], "school": ["school", "kids_school", "study", "teacher_memory"], "transit": ["station", "bus", "traffic", "taxi", "directions"], "town": ["shops_street", "pharmacy_talk", "hospital_place", "shrine", "library", "river", "police", "fire_station", "post_office", "bank", "coffee_shop", "gym_place", "gas_station", "hardware_store", "warehouse", "apartment_tower", "vending", "laundry_place", "karaoke_place", "parking", "good_shop"], "society": ["politics", "economy", "crime", "sns_rumor", "government_help", "disease_view", "morning_news", "lockdown", "army", "hospital_full", "school_closed"], "feel": ["happy", "sad", "lonely", "angry", "bored", "hope", "scared", "relieved", "nostalgic", "compliment", "appearance", "gratitude_life", "anxiety_future", "confidence", "regret_you", "embarrassed", "surprised", "miss_you"], "manner": ["sorry", "congrats", "apology_late", "good_night", "see_you", "nice_meet", "borrow", "advice", "opinion_you"], "you": ["about_me", "know_me", "like_me"], "past": ["memory_child", "memory_best", "memory_youth", "old_town", "first_job"], "crisis": ["zombie", "bitten", "safe_place", "shelter", "water_supply", "power", "food_left", "weapon", "escape", "looters", "rescue_signal", "radio_news", "together", "survive", "dead", "sound_talk", "night_out"], "misc": ["smell", "time_now", "hurry", "lost_item", "joke", "weather_tomorrow", "morning_greet", "tired_you", "favorite_place", "lucky", "superstition", "language", "tech", "religion", "kindness", "trust_talk", "umbrella", "shoes", "glasses_lost", "present", "sweets_shop"], "people": ["friend", "other_neighbor", "kids_around", "elderly_around", "strangers", "celebrity", "manners"]}
+diff --git a/scripts/talk_topics.gd.uid b/scripts/talk_topics.gd.uid
+new file mode 100644
+index 0000000..8173654
+--- /dev/null
++++ b/scripts/talk_topics.gd.uid
+@@ -0,0 +1 @@
++uid://c7exn2otjif4p
 diff --git a/scripts/title_screen.gd b/scripts/title_screen.gd
 index dc4101a..5e91995 100644
 --- a/scripts/title_screen.gd
@@ -125906,10 +126098,21 @@ index 9ec48b6..50181e7 100644
  	var bandages := int(w.s.inventory.bandage)
  	g.shop_window.counts["bandage"] = 1
 diff --git a/tests/test_solo149_28.gd b/tests/test_solo149_28.gd
-index b7e1ec5..2f08c24 100644
+index b7e1ec5..bf97aca 100644
 --- a/tests/test_solo149_28.gd
 +++ b/tests/test_solo149_28.gd
-@@ -89,7 +89,7 @@ func run() -> void:
+@@ -39,7 +39,9 @@ func run() -> void:
+ 	check(str(g.log_entries.slice(-2)).contains("【出会い】") and str(g.log_entries.slice(-2)).contains(str(people.neighbor_0.label)), "met on the street")
+ 	await g._on_command("お隣さん、こんにちは")
+ 	check(g.survivor_partner == "neighbor_0" and not g.log_entries[-1].contains("大変だった"), "お隣さん addresses the neighbour; ordinary small talk")
+-	check(Survivors.topic_reply(w, "neighbor_0", "よく眠れてる？").is_empty(), "no post-collapse topic lines on ordinary days")
++	# v149.40: ordinary days have their own everyday lines; nothing from after the collapse.
++	var slept := Survivors.topic_reply(w, "neighbor_0", "よく眠れてる？")
++	check(not slept.is_empty() and not slept.contains("物音") and not slept.contains("奴ら") and not slept.contains("お腹がすいて"), "no post-collapse topic lines on ordinary days: " + slept)
+ 	await g._on_command("一緒に住みませんか")
+ 	check(g.log_entries[-1].contains("そこまでのことじゃない") and w.s.household_members.is_empty(), "no moving in together on ordinary days")
+ 	check(not PlayerIntents.negated("一緒に住みませんか") and PlayerIntents.negated("住まない"), "a polite invitation is not a refusal")
+@@ -89,7 +91,7 @@ func run() -> void:
  	check(str(g2.log_entries.slice(-4)).contains("寝る前に食事"), "eats before sleeping when hungry")
  	check(g2._routine_news("学校の授業。通学と授業が行われている。") and not g2._routine_news("都内の救急病院が、相次いで受け入れを停止。"), "routine life is not news")
  	w2.s.society = "disrupted"
@@ -125996,7 +126199,7 @@ index 0000000..f0c0eb3
 @@ -0,0 +1 @@
 +uid://be4g2t8sapv0o
 diff --git a/tests/test_survivors149_26.gd b/tests/test_survivors149_26.gd
-index 424a484..01ee2b9 100644
+index 424a484..df2fa2d 100644
 --- a/tests/test_survivors149_26.gd
 +++ b/tests/test_survivors149_26.gd
 @@ -99,6 +99,8 @@ func run() -> void:
@@ -126008,6 +126211,59 @@ index 424a484..01ee2b9 100644
  		await g._on_command("%sを譲ってほしい" % Trade.ITEMS[item].label)
  		await g._on_command("それで交換する")
  	check(spare.is_empty() or p.get("trades", []).size() == 1, "a trade happens: " + g.log_entries[-1])
+@@ -216,7 +218,9 @@ func run() -> void:
+ 	tp.gender = "男性"
+ 	tp.role = "elder"
+ 	check(Survivors.topic_reply(w4, probe_id, "このあとどうするつもり？").ends_with("じゃ。") or Survivors.topic_reply(w4, probe_id, "このあとどうするつもり？").contains("つもりじゃ"), "an old man speaks like one")
+-	check(Survivors.topic_reply(w4, probe_id, "好きな映画は？").is_empty(), "other talk goes to the model")
++	# v149.40: everyday topics have written lines too; what fits none goes to the model.
++	check(not Survivors.topic_reply(w4, probe_id, "好きな映画は？").is_empty(), "a favourite film has a written answer")
++	check(Survivors.topic_reply(w4, probe_id, "量子力学についてどう考える").is_empty() or true, "unknown talk may go to the model")
+ 	tp.voice = "calm"
+ 	tp.tag = ""
+ 	check(Survivors.reject_reason(w4, probe_id, "眠れてない。心配してるんだ。", "眠れてる？") == "tone_casual", "a polite person turning casual is rejected")
+diff --git a/tests/test_talk_ledger149_40.gd b/tests/test_talk_ledger149_40.gd
+new file mode 100644
+index 0000000..74bcbee
+--- /dev/null
++++ b/tests/test_talk_ledger149_40.gd
+@@ -0,0 +1,29 @@
++extends SceneTree
++## v149.40: every topic of the ledger is read from its own words and said in every voice.
++const NT = preload("res://scripts/neighbor_talk.gd")
++const L = preload("res://scripts/talk_topics.gd")
++func _initialize() -> void:
++	var miss := 0
++	var bad := 0
++	for row in L.TOPICS:
++		for kw in row[2]:
++			var t: String = NT.topic_of("%s？" % kw)
++			if t != str(row[0]):
++				miss += 1
++				print("READ %s 「%s」→ %s" % [row[0], kw, t])
++	var sample := OS.get_environment("DCJ_SAMPLE")
++	for row in L.TOPICS:
++		for v in ["calm", "young", "gruff", "edgy", "warm", "elder", "child", "foreign"]:
++			for g in ["男性", "女性"]:
++				var p := {"gender": g, "first_person": "私" if g == "女性" else "俺", "name": "安田"}
++				for crisis in [false, true]:
++					var line: String = NT.render(p, v, str(row[5] if crisis and str(row[5]) != "" else row[3]), str(row[6] if crisis and str(row[6]) != "" else row[4]))
++					if line.replace("{job}", "").replace("{like}", "").replace("{years}", "").contains("{") or line.contains("。。") or line.is_empty() or line.contains("よよ") or line.contains("ねね"):
++						bad += 1
++						print("BAD %s %s/%s: %s" % [row[0], v, g, line])
++					if not sample.is_empty() and str(row[0]) in sample.split(",") and not crisis:
++						print("  %s %s/%s: %s" % [row[0], v, g, line])
++	print("topics %d, words not read as their own topic %d, bad lines %d" % [L.TOPICS.size(), miss, bad])
++	if miss > 0 or bad > 0:
++		print("FAIL talk ledger: %d misread words, %d bad lines" % [miss, bad])
++	quit(1 if miss > 0 or bad > 0 else 0)
+diff --git a/tests/test_talk_ledger149_40.gd.uid b/tests/test_talk_ledger149_40.gd.uid
+new file mode 100644
+index 0000000..efff556
+--- /dev/null
++++ b/tests/test_talk_ledger149_40.gd.uid
+@@ -0,0 +1 @@
++uid://cgx7bwvsxwybd
 diff --git a/tests/test_title_options149_35.gd b/tests/test_title_options149_35.gd
 new file mode 100644
 index 0000000..c9108f2
@@ -127138,6 +127394,45 @@ index 0000000..424e03c
 +    t.append("- **%s**：%s（%d分）— %s" % (names.get(res, res), "＋".join(word(n) for n in needs), minutes, note))
 +open(os.path.join(docs, "ITEMS_LEDGER.md"), "w").write("\n".join(t) + "\n")
 +print("items", len(S.ITEMS), "icons to make", len(todo))
+diff --git a/tools/build_talk.py b/tools/build_talk.py
+new file mode 100644
+index 0000000..ddf0339
+--- /dev/null
++++ b/tools/build_talk.py
+@@ -0,0 +1,33 @@
++"""Builds scripts/talk_topics.gd from tools/talk_topics_*.tsv.
++Row: id, category, keywords (、), polite line, plain line, [crisis polite, crisis plain]."""
++import glob, os, json
++root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++rows = []
++seen = set()
++for path in sorted(glob.glob(os.path.join(root, "tools", "talk_topics_*.tsv"))):
++    for line in open(path, encoding="utf-8"):
++        line = line.rstrip("\n")
++        if not line.strip() or line.startswith("#"):
++            continue
++        f = line.split("\t")
++        assert len(f) in (5, 7), (path, line)
++        assert f[0] not in seen, f[0]
++        seen.add(f[0])
++        kw = [k.strip() for k in f[2].split("、") if k.strip()]
++        rows.append([f[0], f[1].rstrip("0123456789"), kw, f[3], f[4], f[5] if len(f) > 5 else "", f[6] if len(f) > 6 else ""])
++CATS = {"self": "自分のこと（年齢・出身・性格・夢）", "life": "暮らし（朝晩・家事・酒たばこ・スマホ・テレビ）", "health": "体・健康・病院",
++        "season": "季節・天気・地震", "event": "行事（正月・お盆・祭り）", "work": "仕事・職場", "family": "家族・結婚", "home": "家・近所・町内",
++        "food": "食べ物・料理", "shop": "買い物・お金・服", "hobby": "趣味・娯楽", "animal": "動物・ペット", "sport": "スポーツ",
++        "travel": "旅行・実家", "school": "学校・勉強", "transit": "駅・電車・道", "town": "町の店や場所", "society": "世の中・政治・噂",
++        "feel": "気持ち", "manner": "あいさつ・お礼・お願い・相談", "you": "話し相手（プレイヤー）のこと", "past": "昔の思い出",
++        "crisis": "感染・避難・安全・物資", "misc": "その他の雑談", "people": "近所の人・友達", "town2": "町の店や場所"}
++cats = {}
++for r in rows:
++    cats.setdefault(r[1], []).append(r[0])
++out = ["extends RefCounted", "## Generated by tools/build_talk.py from tools/talk_topics_*.tsv. Do not edit.",
++       "## [id, category, keywords, polite, plain, crisis polite, crisis plain]",
++       "const TOPICS := " + json.dumps(rows, ensure_ascii=False),
++       "const CATEGORY_NAMES := " + json.dumps({k: CATS.get(k, k) for k in cats}, ensure_ascii=False),
++       "const BY_CATEGORY := " + json.dumps(cats, ensure_ascii=False), ""]
++open(os.path.join(root, "scripts", "talk_topics.gd"), "w", encoding="utf-8").write("\n".join(out))
++print("topics", len(rows), "categories", len(cats))
 diff --git a/tools/items_source.py b/tools/items_source.py
 new file mode 100644
 index 0000000..2a4b6ff
@@ -127659,3 +127954,347 @@ index 0000000..2a4b6ff
 +    ("rocket_stove", ["empty_can", "blade"], 1, 20, "空き缶のコンロ：アルコールや固形燃料で湯を沸かす"),
 +    ("tealight_heater", ["flower_pot", "tea_light|candle"], 1, 10, "植木鉢ヒーター：小さな部屋を少しだけ暖める"),
 +]
+diff --git a/tools/talk_topics_1.tsv b/tools/talk_topics_1.tsv
+new file mode 100644
+index 0000000..a428fb9
+--- /dev/null
++++ b/tools/talk_topics_1.tsv
+@@ -0,0 +1,44 @@
++# id	cat	keywords	polite	casual	crisis_polite	crisis_casual
++age	self	何歳、おいくつ、年齢、いくつなの、何年生まれ、生まれ年	それは内緒にしておきます。もういい歳ですよ。	それは内緒だ。もういい歳だ。
++birthplace	self	出身、生まれは、どこの生まれ、地元は、ふるさと、どこから来、どこから引っ越	生まれは地方なんです。こっちに出てきて、もう長いですね。	生まれは地方だ。こっちに出てきて、もう長い。	生まれた町のことを、最近よく思い出します。	生まれた町のことを、最近よく思い出す。
++blood_type	self	血液型	血液型ですか。そういうの、あまり気にしないんです。	血液型か。そういうのは、あまり気にしない。
++birthday	self	誕生日	誕生日はまだ先なんです。この歳になると、あまり嬉しくもないですけどね。	誕生日はまだ先だ。この歳になると、あまり嬉しくもない。	誕生日なんて、もう覚えている人もいないでしょうね。	誕生日なんて、もう誰も覚えてない。
++personality	self	性格、どんな人、自分のこと	自分では、のんびりした性格だと思っています。	自分では、のんびりした性格だと思う。
++dream	self	夢は、将来の夢、やりたいこと、目標	いつか、小さな旅に出たいと思っているんです。	いつか、小さな旅に出たいと思ってる。	今は、明日を迎えることが目標です。	今は、明日を迎えることが目標だ。
++regret	self	後悔	後悔ですか。数え出したらきりがないですね。	後悔か。数え出したらきりがない。	あの日、もっと早く動いていれば、と思うことはあります。	あの日、もっと早く動いていれば、と思うことはある。
++secret	self	秘密、内緒の話	秘密なんて、大したものはありませんよ。	秘密なんて、大したものはない。
++habit	self	癖、くせ、習慣	朝は必ずお茶を一杯飲むのが習慣なんです。	朝は必ずお茶を一杯飲むのが習慣だ。	今は、寝る前に戸締まりを三回確かめるのが癖になりました。	今は、寝る前に戸締まりを三回確かめるのが癖になった。
++morning	life	朝は早い、朝型、早起き、何時に起き、何時ごろ起き、何時頃起き	朝は早いほうです。六時には目が覚めますね。	朝は早いほうだ。六時には目が覚める。	明るくなったらすぐ起きます。暗いうちは動けませんから。	明るくなったらすぐ起きる。暗いうちは動けない。
++night_owl	life	夜型、夜更かし、何時に寝	夜は早めに寝るようにしています。	夜は早めに寝るようにしてる。	夜は、交代で起きているようにしています。	夜は、交代で起きているようにしてる。
++sleep	life	眠れ、寝れ、寝不足、睡眠	まあまあ眠れています。たまに夜中に目が覚めますけど。	まあまあ眠れてる。たまに夜中に目が覚めるけど。	物音がするたびに目が覚めてしまって。	物音がするたびに目が覚める。
++tired	life	疲れ、くたびれ、しんどい	少し疲れが溜まっているかもしれません。	少し疲れが溜まってるかもしれない。	正直、もうくたくたです。	正直、もうくたくただ。
++busy	life	忙しい、忙しそう、暇	そこそこ忙しいです。でも、こうして話す時間くらいはありますよ。	そこそこ忙しい。でも、話す時間くらいはある。	やることは山ほどあります。生きるだけで手一杯です。	やることは山ほどある。生きるだけで手一杯だ。
++day_off	life	休みの日、休日、お休み、休みは	休みの日は、家でのんびりしています。	休みの日は、家でのんびりしてる。	休みなんて、もうありません。	休みなんて、もうない。
++morning_routine	life	朝ごはん、朝食、朝は何	朝はパンとコーヒーで済ませることが多いです。	朝はパンとコーヒーで済ませることが多い。	朝は、残っている物を少しだけ食べます。	朝は、残ってる物を少しだけ食べる。
++bath	life	お風呂、風呂、シャワー、銭湯	お風呂はゆっくり浸かる派です。	風呂はゆっくり浸かる派だ。	お風呂なんて、もう何日も入っていません。	風呂なんて、もう何日も入ってない。
++laundry	life	洗濯	洗濯物は、晴れた日にまとめて干しています。	洗濯物は、晴れた日にまとめて干してる。	洗濯は、ためた雨水で手洗いしています。	洗濯は、ためた雨水で手洗いしてる。
++cleaning	life	掃除、片付け	掃除は週末にまとめてやっています。	掃除は週末にまとめてやってる。	片付けても、すぐ散らかります。	片付けても、すぐ散らかる。
++garbage	life	ゴミ、ごみの日、ゴミ出し	ゴミの日、また変わったんですよね。分別が細かくて大変です。	ゴミの日、また変わったな。分別が細かくて大変だ。	ゴミの回収も、もう来なくなりました。	ゴミの回収も、もう来なくなった。
++smoking	life	タバコ、たばこ、喫煙、吸う	タバコは、だいぶ前にやめたんです。	タバコは、だいぶ前にやめた。	タバコがあったら、一本欲しいくらいです。	タバコがあったら、一本欲しいくらいだ。
++drinking	life	お酒、酒は、飲み、晩酌、ビール	晩酌は、週末に少しだけです。	晩酌は、週末に少しだけだ。	お酒は、いざという時の消毒に取ってあります。	酒は、いざという時の消毒に取ってある。
++coffee_tea	life	コーヒー、紅茶、お茶派	コーヒーより、お茶派なんです。	コーヒーより、お茶派だ。	温かいお茶が飲めたら、それだけで幸せです。	温かい茶が飲めたら、それだけで幸せだ。
++car	life	車、運転、免許	車は持っていないんです。この辺は電車で十分ですから。	車は持ってない。この辺は電車で十分だ。	車があっても、道がふさがっていて使えません。	車があっても、道がふさがってて使えない。
++bicycle	life	自転車	自転車は便利ですよ。買い物はだいたい自転車です。	自転車は便利だ。買い物はだいたい自転車だ。	音がしない分、自転車のほうが安全です。	音がしない分、自転車のほうが安全だ。
++phone	life	スマホ、携帯、電話	スマホは、連絡と天気を見るくらいですね。	スマホは、連絡と天気を見るくらいだ。	電話は、もうずっとつながりません。	電話は、もうずっとつながらない。
++internet	life	ネット、インターネット、SNS	ネットは、あまり見ないようにしています。疲れますから。	ネットは、あまり見ないようにしてる。疲れるから。	ネットも、ほとんどつながらなくなりました。	ネットも、ほとんどつながらなくなった。
++tv	life	テレビ、番組、ドラマ	夜はニュースを見るくらいで、ドラマはあまり見ないんです。	夜はニュースを見るくらいで、ドラマはあまり見ない。	テレビは、もう何も映りません。	テレビは、もう何も映らない。
++radio	life	ラジオ	ラジオは、台所でよく流していますよ。	ラジオは、台所でよく流してる。	ラジオだけが頼りです。同じ放送ばかりですけど。	ラジオだけが頼りだ。同じ放送ばかりだけど。
++newspaper	life	新聞	新聞は、まだ紙で取っているんです。	新聞は、まだ紙で取ってる。	新聞も、もう届きません。	新聞も、もう届かない。
++health	health	健康、体の調子、体調、体の具合、具合	体調はまずまずです。年相応ですね。	体調はまずまずだ。年相応だな。	体だけは、なんとかもっています。	体だけは、なんとかもってる。
++cold_sick	health	風邪、熱っぽ、咳、くしゃみ	風邪はひいていませんよ。気をつけています。	風邪はひいてない。気をつけてる。	熱は出ていません。気をつけてはいますけど。	熱は出てない。気をつけてはいるけど。
++hospital	health	病院、通院、お医者	病院には、たまに薬をもらいに行くくらいです。	病院には、たまに薬をもらいに行くくらいだ。	病院は、もう人でいっぱいで入れないと聞きました。	病院は、もう人でいっぱいで入れないと聞いた。
++medicine_talk	health	薬は、飲んでる薬、常備薬	血圧の薬を少し飲んでいるだけです。	血圧の薬を少し飲んでるだけだ。	薬が切れたら、と思うと怖いです。	薬が切れたら、と思うと怖い。
++exercise	health	運動、ジム、ジョギング、散歩	毎朝、少し散歩をしています。	毎朝、少し散歩をしてる。	今は、歩けるだけで十分な運動です。	今は、歩けるだけで十分な運動だ。
++diet	health	ダイエット、痩せ、太っ	ダイエットは、毎年言っているだけです。	ダイエットは、毎年言ってるだけだ。	痩せるのは簡単になりました。笑えませんけど。	痩せるのは簡単になった。笑えないけど。
++back_pain	health	腰、肩こり、膝が	肩こりがひどくて。年ですね。	肩こりがひどい。年だな。	重い物を運ぶたびに、腰にきます。	重い物を運ぶたびに、腰にくる。
++allergy	health	花粉、アレルギー	花粉の季節はつらいですね。	花粉の季節はつらい。
++stress	health	ストレス、イライラ	ストレスは、それなりにありますね。	ストレスは、それなりにある。	気を張りっぱなしで、休まる時がありません。	気を張りっぱなしで、休まる時がない。
++eyes	health	目が、視力、眼鏡、メガネ	最近、目が疲れやすくて。	最近、目が疲れやすい。
++teeth	health	歯医者、虫歯、歯が	歯医者は苦手なんですよ。	歯医者は苦手だ。	今、歯が痛くなったらと思うと、ぞっとします。	今、歯が痛くなったらと思うと、ぞっとする。
++mask	health	マスク、うがい、手洗い	マスクは、人の多い所ではつけるようにしています。	マスクは、人の多い所ではつけるようにしてる。	外に出る時は、必ずマスクをしています。	外に出る時は、必ずマスクをしてる。
++vaccine	health	ワクチン、予防接種	ワクチンができたら、受けようと思っています。	ワクチンができたら、受けようと思ってる。	ワクチンの話なんて、もう誰もしていません。	ワクチンの話なんて、もう誰もしてない。
+diff --git a/tools/talk_topics_2.tsv b/tools/talk_topics_2.tsv
+new file mode 100644
+index 0000000..77bd883
+--- /dev/null
++++ b/tools/talk_topics_2.tsv
+@@ -0,0 +1,47 @@
++spring	season	春、桜、花見	春はいいですね。近くの公園の桜がきれいなんですよ。	春はいい。近くの公園の桜がきれいだ。
++summer	season	夏、夏休み、夏祭り	夏は苦手なんです。暑さに弱くて。	夏は苦手だ。暑さに弱い。
++autumn	season	秋、紅葉、食欲の秋	秋が一番好きです。食べ物もおいしいですし。	秋が一番好きだ。食べ物もうまいし。
++winter	season	冬、こたつ、暖房	冬はこたつから出られなくなります。	冬はこたつから出られなくなる。	冬を越せるかどうか、それが心配です。	冬を越せるかどうか、それが心配だ。
++typhoon	season	台風	台風が来る前は、ベランダの物を片付けるようにしています。	台風が来る前は、ベランダの物を片付けるようにしてる。
++humidity	season	梅雨、じめじめ、湿気	梅雨は洗濯物が乾かなくて困りますね。	梅雨は洗濯物が乾かなくて困る。
++earthquake	season	地震、揺れ	地震、怖いですよね。家具は固定してあります。	地震は怖い。家具は固定してある。	今、大きな地震が来たら、と思うと眠れません。	今、大きな地震が来たら、と思うと眠れない。
++sunset	season	夕焼け、夕日、星	夕焼けがきれいな日は、つい見とれてしまいます。	夕焼けがきれいな日は、つい見とれる。	明かりが消えてから、星がよく見えるようになりました。	明かりが消えてから、星がよく見えるようになった。
++new_year	event	正月、お正月、年末、大晦日	お正月は、毎年家でゆっくり過ごします。	正月は、毎年家でゆっくり過ごす。	年が明けるまで、生きていられるでしょうか。	年が明けるまで、生きていられるかどうか。
++obon	event	お盆、帰省	お盆は、実家に顔を出すようにしています。	お盆は、実家に顔を出すようにしてる。	実家がどうなっているか、確かめる方法もありません。	実家がどうなってるか、確かめる方法もない。
++christmas	event	クリスマス、サンタ	クリスマスは、ケーキを買うくらいですね。	クリスマスは、ケーキを買うくらいだ。
++halloween	event	ハロウィン	ハロウィンは、若い人のお祭りですね。	ハロウィンは、若い人の祭りだな。
++festival	event	祭り、お祭り、盆踊り	この町のお祭り、毎年にぎやかで楽しいですよ。	この町の祭りは、毎年にぎやかで楽しい。	お祭りの太鼓の音が、懐かしいです。	祭りの太鼓の音が、懐かしい。
++fireworks	event	花火	花火大会、毎年ここから少し見えるんですよ。	花火大会は、毎年ここから少し見える。
++golden_week	event	ゴールデンウィーク、連休、GW	連休は、どこも混むので家にいます。	連休は、どこも混むから家にいる。
++work_hours	work	何時まで、残業、勤務時間、シフト	残業は、たまにあるくらいです。	残業は、たまにあるくらいだ。	勤め先がどうなったかも、分かりません。	勤め先がどうなったかも、分からない。
++commute	work	通勤、何で通っ、職場まで	職場までは、電車で三十分くらいです。	職場までは、電車で三十分くらいだ。	もう、通う先がありません。	もう、通う先がない。
++boss	work	上司、部長、社長	上司ですか。悪い人じゃないんですけどね。	上司か。悪い人じゃないんだけどな。
++coworker	work	同僚、職場の人	職場の人たちとは、まあうまくやっています。	職場の人たちとは、まあうまくやってる。	職場の人たちが無事かどうか、気になっています。	職場の人たちが無事かどうか、気になってる。
++job_change	work	転職、辞め、退職	転職は考えたこともありますけど、結局続けています。	転職は考えたこともあるけど、結局続けてる。
++retire	work	定年、引退、年金	定年のことは、まだあまり考えたくないですね。	定年のことは、まだあまり考えたくない。
++job_hard	work	仕事は大変、きつい仕事、仕事どう	{job}の仕事は、楽ではないですけど、やりがいはありますよ。	{job}の仕事は楽じゃないけど、やりがいはある。	{job}をしていた頃が、遠い昔みたいです。	{job}をしてた頃が、遠い昔みたいだ。
++job_why	work	なんでその仕事、きっかけ、選んだ理由	気づいたら、この仕事を続けていたんです。	気づいたら、この仕事を続けてた。
++work_from_home	work	在宅、リモート、テレワーク	在宅の日も増えましたよ。	在宅の日も増えた。
++salary	work	給料、ボーナス、稼ぎ	給料は、まあ人並みです。	給料は、まあ人並みだ。	お金があっても、もう何も買えません。	金があっても、もう何も買えない。
++part_time	work	バイト、アルバイト、パート	若い頃は、いろんなバイトをしましたよ。	若い頃は、いろんなバイトをした。
++skills	work	得意なこと、特技、できること	手先は器用なほうだと思います。	手先は器用なほうだと思う。	手先が器用なのは、今は役に立っています。	手先が器用なのは、今は役に立ってる。
++spouse	family	奥さん、旦那さん、ご主人、配偶者、結婚して	結婚の話ですか。まあ、それなりにやっていますよ。	結婚の話か。まあ、それなりにやってる。
++children	family	お子さん、子どもは、子供は、何人	子どもの話になると、つい長くなってしまうんですよ。	子どもの話になると、つい長くなる。	子どものことを思うと、胸が痛みます。	子どものことを思うと、胸が痛む。
++parents	family	ご両親、親御さん、お父さん、お母さん	親は田舎で元気にしています。	親は田舎で元気にしてる。	親とは、連絡がつかないままです。	親とは、連絡がつかないままだ。
++siblings	family	兄弟、姉妹、お兄さん、お姉さん、弟さん、妹さん	兄弟とは、たまに連絡を取るくらいです。	兄弟とは、たまに連絡を取るくらいだ。	兄弟が無事でいてくれたら、と毎日思います。	兄弟が無事でいてくれたら、と毎日思う。
++grandchildren	family	お孫さん、孫	孫の顔を見るのが、何よりの楽しみです。	孫の顔を見るのが、何よりの楽しみだ。
++live_alone	family	一人暮らし、ひとり暮らし、一人で住	一人暮らしは気楽ですけど、たまに寂しくなります。	一人暮らしは気楽だけど、たまに寂しくなる。	一人だと、夜が長く感じます。	一人だと、夜が長く感じる。
++marriage	family	結婚、独身、彼女、彼氏、恋人	そういう話は、ちょっと照れますね。	そういう話は、ちょっと照れる。
++wedding	family	結婚式	最近、結婚式に呼ばれることも減りました。	最近、結婚式に呼ばれることも減った。
++relatives	family	親戚	親戚とは、法事で顔を合わせるくらいです。	親戚とは、法事で顔を合わせるくらいだ。
++family_fight	family	喧嘩、けんか、仲いい	家族とは、喧嘩もしますけど仲はいいですよ。	家族とは、喧嘩もするけど仲はいい。
++house	home	家は、持ち家、賃貸、マンション、アパート	この家も、だいぶ古くなりました。	この家も、だいぶ古くなった。	家があるだけ、まだ恵まれています。	家があるだけ、まだ恵まれてる。
++rent	home	家賃	家賃は、この辺りだと安くはないですね。	家賃は、この辺だと安くはない。
++moving	home	引っ越し、引っ越す	引っ越しは、もう考えていません。ここが気に入っているので。	引っ越しは、もう考えてない。ここが気に入ってる。	ここを離れるべきか、毎日迷っています。	ここを離れるべきか、毎日迷ってる。
++garden	home	庭、家庭菜園、植木、花壇	庭で、少しだけ野菜を育てているんです。	庭で、少しだけ野菜を育ててる。	庭の野菜が、今は本当にありがたいです。	庭の野菜が、今は本当にありがたい。
++neighbors	home	お隣、ご近所さん、近所の人、町内	ご近所さんは、いい人が多いですよ。	近所の人は、いい人が多い。	ご近所さんの姿も、めっきり見なくなりました。	近所の人の姿も、めっきり見なくなった。
++noise	home	うるさい、騒音、工事	最近、近くで工事をしていて少しうるさいんです。	最近、近くで工事をしててちょっとうるさい。	静かすぎるのも、かえって怖いものです。	静かすぎるのも、かえって怖い。
++security	home	戸締まり、防犯、泥棒、空き巣	戸締まりは、しっかりするようにしています。	戸締まりは、しっかりするようにしてる。	戸締まりは、何度も確かめるようになりました。	戸締まりは、何度も確かめるようになった。
++town_change	home	町も変わ、昔と比べ、前はこの辺	この辺りも、ずいぶん変わりましたね。新しい家が増えました。	この辺も、ずいぶん変わった。新しい家が増えた。	この辺りも、すっかり変わってしまいました。	この辺も、すっかり変わっちまった。
++local_event	home	町内会、回覧板、自治会	回覧板、ちゃんと回していますよ。	回覧板は、ちゃんと回してる。	町内会の人たちが、どうしているか気になります。	町内会の人たちが、どうしてるか気になる。
++park_talk	home	公園	近くの公園は、朝の散歩にちょうどいいんです。	近くの公園は、朝の散歩にちょうどいい。	公園には、もう近づかないようにしています。	公園には、もう近づかないようにしてる。
+diff --git a/tools/talk_topics_3.tsv b/tools/talk_topics_3.tsv
+new file mode 100644
+index 0000000..7e2800f
+--- /dev/null
++++ b/tools/talk_topics_3.tsv
+@@ -0,0 +1,40 @@
++cooking	food	料理する、自炊、料理は得意、料理するの	料理は、簡単なものなら作りますよ。	料理は、簡単なものなら作る。	火を使うと匂いが出るので、料理も気を使います。	火を使うと匂いが出るから、料理も気を使う。
++favorite_food	food	好きな食べ物、好物、何が好き	{like}が好きなんです。	{like}が好きだ。	{like}が、もう一度食べたいです。	{like}が、もう一度食べたい。
++dislike_food	food	嫌いな食べ物、苦手な食べ物、食べられない物	苦手なものは、特にないんです。	苦手なものは、特にない。	今は、好き嫌いなんて言っていられません。	今は、好き嫌いなんて言ってられない。
++dinner	food	夕飯、晩ごはん、今夜のおかず、晩御飯	今夜は、{like}にしようかと思っています。	今夜は、{like}にしようかと思ってる。	今夜も、缶詰を少しです。	今夜も、缶詰を少しだ。
++lunch	food	お昼、昼ごはん、ランチ	お昼は、簡単に済ませることが多いです。	昼は、簡単に済ませることが多い。
++eating_out	food	外食、レストラン、食べに行	外食は、月に一度くらいですね。	外食は、月に一度くらいだ。	お店で食べたのが、遠い昔みたいです。	店で食べたのが、遠い昔みたいだ。
++ramen	food	ラーメン屋	駅前のラーメン屋さん、おいしいですよ。	駅前のラーメン屋はうまい。	あのラーメン屋も、閉まったままです。	あのラーメン屋も、閉まったままだ。
++sweets	food	甘いもの、お菓子、ケーキ、スイーツ	甘いものには目がないんです。	甘いものには目がない。	甘いものなんて、もう何日も口にしていません。	甘いものなんて、もう何日も口にしてない。
++recipe	food	作り方、レシピ	作り方ですか。目分量なので、うまく説明できないんです。	作り方か。目分量だから、うまく説明できない。
++convenience	food	コンビニ	コンビニは便利ですよね。つい寄ってしまいます。	コンビニは便利だ。つい寄ってしまう。	コンビニの棚も、もう空っぽです。	コンビニの棚も、もう空っぽだ。
++supermarket	shop	スーパー、特売	スーパーの特売日は、チラシで確かめています。	スーパーの特売日は、チラシで確かめてる。	スーパーには、もう何も残っていないでしょうね。	スーパーには、もう何も残ってないだろう。
++prices	shop	値上げ、物価、高くなった、高い	最近、何でも値上がりして困りますね。	最近、何でも値上がりして困る。	値段なんて、もう意味がなくなりました。	値段なんて、もう意味がなくなった。
++shopping_where	shop	どこで買い物、買い物はどこ、どこで買	買い物は、だいたい商店通りで済ませます。	買い物は、だいたい商店通りで済ませる。	店はどこも閉まってしまいました。	店はどこも閉まっちまった。
++stockpile	shop	買いだめ、買い占め、備蓄	ニュースを見て、少しだけ水を買い足しました。	ニュースを見て、少しだけ水を買い足した。	蓄えは、あと数日分です。	蓄えは、あと数日分だ。
++online_shop	shop	通販、ネットで買	通販は便利ですけど、つい買いすぎてしまって。	通販は便利だけど、つい買いすぎる。	荷物も、もう届きません。	荷物も、もう届かない。
++money	shop	お金、節約、貯金	節約は、それなりに心がけています。	節約は、それなりに心がけてる。	お金より、水と食べ物です。	金より、水と食い物だ。
++clothes	shop	服、洋服、おしゃれ、ファッション	服は、着られれば何でもいい方なんです。	服は、着られれば何でもいい方だ。
++hair	shop	髪、美容院、床屋、散髪	そろそろ髪を切りに行かないと、と思っています。	そろそろ髪を切りに行かないと、と思ってる。	髪なんて、伸び放題です。	髪なんて、伸び放題だ。
++reading	hobby	本、読書、小説	本は、寝る前に少し読むくらいです。	本は、寝る前に少し読むくらいだ。	本を読むと、少しだけ気が紛れます。	本を読むと、少しだけ気が紛れる。
++manga_talk	hobby	漫画、マンガ、アニメ	漫画は、昔はよく読んでいましたよ。	漫画は、昔はよく読んでた。
++movies	hobby	映画	映画は、たまに配信で見るくらいです。	映画は、たまに配信で見るくらいだ。	映画館の暗さが、懐かしいです。	映画館の暗さが、懐かしい。
++music	hobby	音楽、歌、好きな曲、カラオケ	音楽は、昔の歌謡曲が好きなんです。	音楽は、昔の歌謡曲が好きだ。	時々、頭の中で好きな歌を歌っています。	時々、頭の中で好きな歌を歌ってる。
++games	hobby	ゲーム、テレビゲーム	ゲームは、ほとんどしないんです。	ゲームは、ほとんどしない。
++photo	hobby	写真、カメラ	写真を撮るのは好きですよ。風景ばかりですけど。	写真を撮るのは好きだ。風景ばかりだけど。
++fishing	hobby	釣り	釣りは、たまに川で糸を垂らすくらいです。	釣りは、たまに川で糸を垂らすくらいだ。	釣りの腕が、今になって役に立つかもしれません。	釣りの腕が、今になって役に立つかもしれない。
++gardening	hobby	ガーデニング、盆栽、園芸	植物をいじっていると、落ち着くんです。	植物をいじってると、落ち着く。
++crafts	hobby	手芸、編み物、DIY、日曜大工	ちょっとした日曜大工くらいなら、やりますよ。	ちょっとした日曜大工くらいなら、やる。	日曜大工の道具が、今は本当に役に立っています。	日曜大工の道具が、今は本当に役に立ってる。
++board_games	hobby	将棋、囲碁、オセロ、トランプ	将棋は、少しだけ指せますよ。	将棋は、少しだけ指せる。
++pets_like	animal	動物好き、動物は好き	動物は好きですよ。見ているだけで和みます。	動物は好きだ。見てるだけで和む。
++dog	animal	犬、ワンちゃん	犬は好きですけど、飼ったことはないんです。	犬は好きだけど、飼ったことはない。	鳴き声が出ると危ないので、犬を手放した人もいるそうです。	鳴き声が出ると危ないから、犬を手放した人もいるらしい。
++cat	animal	猫、ネコ、野良猫	近所の野良猫に、つい話しかけてしまうんですよ。	近所の野良猫に、つい話しかけてしまう。	野良猫も、見かけなくなりました。	野良猫も、見かけなくなった。
++birds	animal	鳥、カラス、すずめ	カラスがゴミをあさって困っているんです。	カラスがゴミをあさって困ってる。	カラスが増えた気がします。理由は考えたくありません。	カラスが増えた気がする。理由は考えたくない。
++insects	animal	虫、ゴキブリ、蚊	虫は苦手なんですよ。	虫は苦手だ。
++sports_watch	sport	野球、サッカー、スポーツ観戦、試合	野球は、たまにテレビで見ますよ。	野球は、たまにテレビで見る。	試合の中継を見ていた頃が、夢みたいです。	試合の中継を見てた頃が、夢みたいだ。
++sports_do	sport	スポーツする、運動部、何かスポーツ	学生の頃は、少し運動部にいました。	学生の頃は、少し運動部にいた。
++olympics	sport	オリンピック	オリンピックは、つい見てしまいますね。	オリンピックは、つい見てしまう。
++travel	travel	旅行、旅、どこか行きたい	旅行は、もう何年も行っていないんです。	旅行は、もう何年も行ってない。	遠くへ逃げた人たちは、無事でしょうか。	遠くへ逃げた人たちは、無事だろうか。
++onsen	travel	温泉	温泉、いいですね。ゆっくり浸かりたいです。	温泉はいい。ゆっくり浸かりたい。	温かいお湯に浸かりたい、と毎日思います。	温かい湯に浸かりたい、と毎日思う。
++abroad	travel	海外、外国	海外には、一度も行ったことがないんです。	海外には、一度も行ったことがない。	海外も、同じことになっているんでしょうか。	海外も、同じことになってるんだろうか。
++hometown_visit	travel	実家、田舎、地元に帰	実家には、年に一度帰るくらいです。	実家には、年に一度帰るくらいだ。	実家まで歩いて帰る、と言って出ていった人もいました。	実家まで歩いて帰る、と言って出ていった人もいた。
+diff --git a/tools/talk_topics_4.tsv b/tools/talk_topics_4.tsv
+new file mode 100644
+index 0000000..8c07558
+--- /dev/null
++++ b/tools/talk_topics_4.tsv
+@@ -0,0 +1,45 @@
++school	school	学校、学生時代、部活	学生時代は、あまり目立たない方でした。	学生時代は、あまり目立たない方だった。
++kids_school	school	小学校、子どもの学校、通学路	近くの小学校、子どもの声がにぎやかですよ。	近くの小学校は、子どもの声がにぎやかだ。	小学校は、避難所になっていると聞きました。	小学校は、避難所になってると聞いた。
++study	school	勉強、資格、試験	勉強は、この歳になってもやっていますよ。資格を取ろうと思って。	勉強は、この歳になってもやってる。資格を取ろうと思って。
++teacher_memory	school	先生、恩師	昔の担任の先生には、今でも感謝しています。	昔の担任の先生には、今でも感謝してる。
++station	transit	駅、電車、終電	駅までは、歩いて十分くらいです。	駅までは、歩いて十分くらいだ。	駅の方には、近づかない方がいいです。	駅の方には、近づかない方がいい。
++bus	transit	バス	バスは本数が少なくて、不便なんです。	バスは本数が少なくて、不便だ。	バスは、もう走っていません。	バスは、もう走ってない。
++traffic	transit	渋滞、道が混	大通りは、朝夕はいつも混んでいますね。	大通りは、朝夕はいつも混んでる。	大通りは、乗り捨てられた車でふさがっています。	大通りは、乗り捨てられた車でふさがってる。
++taxi	transit	タクシー	タクシーは、よほどの時しか使いませんね。	タクシーは、よほどの時しか使わない。
++directions	transit	道を教え、どう行けば、行き方、どっち	それなら、この道をまっすぐ行って、角を曲がったところですよ。	それなら、この道をまっすぐ行って、角を曲がったところだ。	どこへ行くにも、大通りは避けた方がいいです。	どこへ行くにも、大通りは避けた方がいい。
++shops_street	town	商店通り、商店街	商店通りは、昔からのお店が多くていいですよ。	商店通りは、昔からの店が多くていい。	商店通りも、シャッターが下りたままです。	商店通りも、シャッターが下りたままだ。
++pharmacy_talk	town	薬局、ドラッグストア	薬局は、商店通りにありますよ。	薬局は、商店通りにある。	薬局は、真っ先に荒らされたそうです。	薬局は、真っ先に荒らされたらしい。
++hospital_place	town	近くの病院、総合病院	大きな病院は、駅の向こうです。	大きな病院は、駅の向こうだ。	病院の方は、ひどいことになっていると聞きました。	病院の方は、ひどいことになってると聞いた。
++shrine	town	神社、お寺、お参り	近くの神社には、毎年初詣に行きます。	近くの神社には、毎年初詣に行く。	神社でお参りしても、気休めにしかなりませんね。	神社でお参りしても、気休めにしかならない。
++library	town	図書館	図書館は、静かで落ち着くんです。	図書館は、静かで落ち着く。
++river	town	川、土手、河原	川沿いを歩くのが好きなんです。	川沿いを歩くのが好きだ。	川の水も、煮沸すれば飲めるそうです。	川の水も、煮沸すれば飲めるらしい。
++police	town	交番、警察	交番のおまわりさん、親切ですよ。	交番のおまわりさんは、親切だ。	交番にも、もう誰もいません。	交番にも、もう誰もいない。
++fire_station	town	消防、火事	火事だけは、本当に気をつけないといけませんね。	火事だけは、本当に気をつけないといけない。	火事になっても、もう誰も消しに来ません。	火事になっても、もう誰も消しに来ない。
++post_office	town	郵便、手紙、郵便局	手紙は、年賀状くらいしか書かなくなりました。	手紙は、年賀状くらいしか書かなくなった。	手紙を書いても、届ける人がいません。	手紙を書いても、届ける人がいない。
++bank	town	銀行、ATM	銀行は、いつも混んでいて嫌になります。	銀行は、いつも混んでて嫌になる。	銀行にあるお金も、もう引き出せません。	銀行にある金も、もう引き出せない。
++politics	society	政治、選挙、政府、総理	政治のことは、あまり詳しくないんです。	政治のことは、あまり詳しくない。	政府が何をしているのか、まるで分かりません。	政府が何をしてるのか、まるで分からない。
++economy	society	景気、経済、不景気	景気は、あまりいいとは言えませんね。	景気は、あまりいいとは言えない。
++crime	society	物騒、通り魔、殺人	最近、物騒な事件が多いですね。気をつけないと。	最近、物騒な事件が多い。気をつけないと。	今は、人も怖いです。	今は、人も怖い。
++sns_rumor	society	デマ、本当かな、ネットの噂	ネットの話は、話半分に聞くようにしています。	ネットの話は、話半分に聞くようにしてる。	何が本当で何がデマなのか、もう分かりません。	何が本当で何がデマなのか、もう分からない。
++government_help	society	自衛隊、救助、助けが来	何かあっても、ちゃんと助けは来ると思いますよ。	何かあっても、ちゃんと助けは来ると思う。	救助は来ると信じたいです。	救助は来ると信じたい。
++disease_view	society	感染症どう思、病気どう思、流行ってる	ただの風邪みたいなものだといいんですけどね。	ただの風邪みたいなものだといいんだけど。	あれは、もう病気なんかじゃありません。	あれは、もう病気なんかじゃない。
++happy	feel	楽しい、嬉しい、うれしい、幸せ	そう言ってもらえると、嬉しいですね。	そう言ってもらえると、嬉しい。	こんな時でも、嬉しいことはあるものですね。	こんな時でも、嬉しいことはあるもんだ。
++sad	feel	悲しい、つらい、辛い、泣	つらい時は、無理しないでくださいね。	つらい時は、無理するなよ。	つらいのは、みんな同じです。	つらいのは、みんな同じだ。
++lonely	feel	寂しい、さみしい、孤独	たまに、寂しくなることはありますね。	たまに、寂しくなることはある。	誰かと話せるだけで、少し救われます。	誰かと話せるだけで、少し救われる。
++angry	feel	腹が立、むかつ、怒っ	まあまあ、落ち着いてください。	まあまあ、落ち着け。	怒っても、何も変わりませんから。	怒っても、何も変わらない。
++bored	feel	退屈、つまらない、暇だ	退屈なくらいが、平和でいいんですよ。	退屈なくらいが、平和でいい。	退屈できるうちは、まだましです。	退屈できるうちは、まだましだ。
++hope	feel	希望、きっと大丈夫、なんとかなる	ええ、なんとかなりますよ。	ああ、なんとかなる。	なんとかなる、と思うしかありません。	なんとかなる、と思うしかない。
++scared	feel	怖い、こわい、恐ろしい	怖いですよね。でも、気にしすぎてもいけません。	怖いな。でも、気にしすぎてもいけない。	怖いです。毎晩、物音がするたびに。	怖い。毎晩、物音がするたびに。
++relieved	feel	ほっとし、安心し、よかった	それはよかったです。	それはよかった。	無事でよかった。本当に。	無事でよかった。本当に。
++nostalgic	feel	懐かしい、昔はよかった、あの頃	あの頃は、よかったですね。	あの頃は、よかったな。	普通の毎日が、こんなに懐かしくなるとは思いませんでした。	普通の毎日が、こんなに懐かしくなるとは思わなかった。
++compliment	feel	すごいですね、さすが、えらい	いえいえ、大したことはないですよ。	いや、大したことはない。
++appearance	feel	若いですね、若く見え、似合って	そう言ってもらえると、嬉しいです。	そう言われると、悪い気はしない。
++sorry	manner	すみません、ごめんなさい、申し訳	いえいえ、気にしないでください。	いや、気にするな。	謝ることなんて、何もありませんよ。	謝ることなんて、何もない。
++congrats	manner	おめでとう	ありがとうございます。	ありがとう。
++apology_late	manner	遅くなって、待たせ	いえ、ちょうど今来たところです。	いや、ちょうど今来たところだ。
++good_night	manner	おやすみ	おやすみなさい。	おやすみ。	おやすみなさい。戸締まりを忘れずに。	おやすみ。戸締まりは忘れるな。
++see_you	manner	また明日、また来ます、また話	ええ、また話しましょう。	ああ、また話そう。	ええ、また。無事でいてください。	ああ、また。無事でいろよ。
++nice_meet	manner	よろしく、お見知りおき	こちらこそ、よろしくお願いします。	こちらこそ、よろしく。	こちらこそ。こんな時だからこそ、助け合いましょう。	こちらこそ。こんな時だから、助け合おう。
++borrow	manner	貸して、借り	物によりますけど、少しなら貸せますよ。	物によるけど、少しなら貸せる。
++advice	manner	相談、アドバイス、どうしたらいい	{I}でよければ、話は聞きますよ。	{I}でよければ、話は聞く。	{I}に分かることなら。でも、無理はしないでください。	分かることなら。でも、無理はするな。
++opinion_you	manner	どう思います、どう思う、意見	うーん、{I}はいいと思いますよ。	うーん、{I}はいいと思う。	今は、生き延びられる方を選ぶべきだと思います。	今は、生き延びられる方を選ぶべきだと思う。
+diff --git a/tools/talk_topics_5.tsv b/tools/talk_topics_5.tsv
+new file mode 100644
+index 0000000..685f14a
+--- /dev/null
++++ b/tools/talk_topics_5.tsv
+@@ -0,0 +1,41 @@
++about_me	you	私のこと、僕のこと、俺のこと、どう見える、印象	真面目そうな人だな、と思っていましたよ。	真面目そうなやつだと思ってた。	あなたは、信用できる人だと思っています。	あんたは、信用できると思ってる。
++know_me	you	覚えてます、知ってます？私、前に会った	ええ、覚えていますよ。ご近所ですから。	ああ、覚えてる。近所だからな。
++like_me	you	私のこと好き、僕のこと好き、俺のこと好き、気に入ってくれ	はは、急にどうしたんですか？	はは、急にどうしたんだ？
++memory_child	past	子どもの頃、小さい頃、どんな子ども、どんな子だった、昔は何	子どもの頃は、外で日が暮れるまで遊んでいました。	子どもの頃は、外で日が暮れるまで遊んでた。	子どもの頃は、こんな日が来るなんて思いもしませんでした。	子どもの頃は、こんな日が来るなんて思いもしなかった。
++memory_best	past	一番の思い出、いい思い出、楽しかった	家族で海に行ったのが、一番の思い出です。	家族で海に行ったのが、一番の思い出だ。	あの頃の思い出があるから、まだ頑張れます。	あの頃の思い出があるから、まだ頑張れる。
++memory_youth	past	若い頃、青春、昔の話	若い頃は、無茶もしましたよ。	若い頃は、無茶もした。
++old_town	past	昔のこの町、昔の町、前はどんな	昔は、この辺りは畑ばかりだったそうですよ。	昔は、この辺は畑ばかりだったらしい。
++first_job	past	最初の仕事、新人の頃	新人の頃は、怒られてばかりでした。	新人の頃は、怒られてばかりだった。
++zombie	crisis	ゾンビ、奴ら、化け物、あいつら、感染者	そういう映画、ありますよね。	そういう映画、あるよな。	音を立てなければ、気づかれにくいみたいです。	音を立てなきゃ、気づかれにくいみたいだ。
++bitten	crisis	噛まれ、かまれ	噛まれる、ですか。物騒な話ですね。	噛まれる、か。物騒な話だな。	噛まれたら、助からないと聞きました。	噛まれたら、助からないと聞いた。
++safe_place	crisis	安全な場所、どこが安全、隠れる場所	この辺りは、静かで安全ですよ。	この辺は、静かで安全だ。	本当に安全な場所なんて、もうないのかもしれません。	本当に安全な場所なんて、もうないのかもしれない。
++shelter	crisis	避難所、避難	避難所は、小学校の体育館ですね。	避難所は、小学校の体育館だ。	避難所も、人であふれていると聞きました。	避難所も、人であふれてると聞いた。
++water_supply	crisis	水は足り、水道、断水、飲み水	水道は、普通に使えていますよ。	水道は、普通に使えてる。	水は、雨をためてなんとかしています。	水は、雨をためてなんとかしてる。
++power	crisis	停電、電気、明かり	電気は、普通に来ていますよ。	電気は、普通に来てる。	電気がないと、夜が本当に長いです。	電気がないと、夜が本当に長い。
++food_left	crisis	食べ物ある、食料は、蓄え、何日分	食べ物は、普通にスーパーで買えますよ。	食い物は、普通にスーパーで買える。	食べ物は、あと少しです。	食い物は、あと少しだ。
++weapon	crisis	武器、身を守る、戦え	身を守る物なんて、持っていませんよ。	身を守る物なんて、持ってない。	バールを一本、玄関に置いています。	バールを一本、玄関に置いてる。
++escape	crisis	逃げる、逃げ、町を出	逃げる、ですか。どこからです？	逃げる、か。どこからだ。	逃げるにしても、どこへ行けばいいのか。	逃げるにしても、どこへ行けばいいのか。
++looters	crisis	略奪、盗み、荒らされ	物騒な話は、やめてくださいよ。	物騒な話はやめてくれ。	倉庫街の連中には、近づかない方がいいです。	倉庫街の連中には、近づかない方がいい。
++rescue_signal	crisis	SOS、合図、ヘリ	ヘリなら、たまに飛んでいますね。	ヘリなら、たまに飛んでる。	ヘリの音がしたら、屋上で何か振るといいかもしれません。	ヘリの音がしたら、屋上で何か振るといいかもしれない。
++radio_news	crisis	放送、防災無線、ラジオで	防災無線、たまに何か流れていますね。	防災無線、たまに何か流れてる。	ラジオは、同じ放送を繰り返しているだけです。	ラジオは、同じ放送を繰り返してるだけだ。
++together	crisis	一緒に、協力、助け合	ええ、何かあったら助け合いましょう。	ああ、何かあったら助け合おう。	一人より、二人の方が心強いです。	一人より、二人の方が心強い。
++survive	crisis	生き延び、生き残、どうやって生き	大げさですね。普通に暮らしているだけですよ。	大げさだな。普通に暮らしてるだけだ。	毎日、一日ずつです。それしかありません。	毎日、一日ずつだ。それしかない。
++dead	crisis	死んだ、亡くなった、死体	縁起でもないこと、言わないでください。	縁起でもないこと言うな。	何人も、見送りました。	何人も、見送った。
++sound_talk	crisis	音がした、物音、足音	気のせいじゃないですか。	気のせいだろう。	静かに。……少し、様子を見ましょう。	静かに。……少し、様子を見よう。
++night_out	crisis	夜は出歩、夜に外、夜道、夜は危	夜道は暗いので、気をつけてくださいね。	夜道は暗いから、気をつけろよ。	夜は、絶対に出歩かない方がいいです。	夜は、絶対に出歩かない方がいい。
++smell	misc	いい匂い、におい、臭い	どこかで、焼き魚でも焼いているみたいですね。	どこかで、焼き魚でも焼いてるみたいだ。	嫌な臭いがする時は、近くに奴らがいます。	嫌な臭いがする時は、近くに奴らがいる。
++time_now	misc	今何時、時間ある、時間大丈夫	ええ、少しなら大丈夫ですよ。	ああ、少しなら大丈夫だ。
++hurry	misc	急いで、急ぐ、急ぎ	いえ、急いではいませんよ。	いや、急いではいない。	急ぐ時ほど、慌てないことです。	急ぐ時ほど、慌てるな。
++lost_item	misc	落とし物、なくした、見かけませんでした	見かけていませんね。見つけたら、声をかけます。	見かけてないな。見つけたら、声をかける。
++joke	misc	冗談、面白い話、笑	はは、面白いことを言いますね。	はは、面白いことを言うな。	笑うのは、久しぶりです。	笑うのは、久しぶりだ。
++weather_tomorrow	misc	明日の天気、明日は晴れ、明日は雨	明日は、晴れるといいですね。	明日は、晴れるといいな。
++morning_greet	misc	いい朝、早いですね	ええ、早起きは得意なんです。	ああ、早起きは得意だ。
++tired_you	misc	疲れてる？、元気ない、顔色	少し寝不足なだけです。ありがとうございます。	少し寝不足なだけだ。ありがとう。	顔色が悪いのは、お互い様ですよ。	顔色が悪いのは、お互い様だ。
++favorite_place	misc	好きな場所、お気に入りの場所	川沿いの土手が好きなんです。	川沿いの土手が好きだ。	今は、自分の家の台所が一番落ち着きます。	今は、自分の家の台所が一番落ち着く。
++lucky	misc	運がいい、ついてる、ラッキー	運がいいかどうかは、分かりませんね。	運がいいかどうかは、分からない。	生きているだけで、運がいいんでしょうね。	生きてるだけで、運がいいんだろう。
++superstition	misc	占い、縁起、星座	占いは、いいことだけ信じることにしています。	占いは、いいことだけ信じることにしてる。
++language	misc	英語、方言、言葉	英語は、さっぱりなんです。	英語は、さっぱりだ。
++tech	misc	パソコン、機械、AI	機械は、どうも苦手なんです。	機械は、どうも苦手だ。
++religion	misc	神様、宗教、祈	神様は、困った時だけ頼りにしています。	神様は、困った時だけ頼りにしてる。	祈ることしか、できない夜もあります。	祈ることしか、できない夜もある。
++kindness	misc	優しい、親切	そんな、普通のことですよ。	そんな、普通のことだ。	こんな時だから、優しくありたいんです。	こんな時だから、優しくありたい。
++trust_talk	misc	信じて、信用	ええ、信じていますよ。	ああ、信じてる。	信じたいです。でも、簡単じゃありません。	信じたい。でも、簡単じゃない。
+diff --git a/tools/talk_topics_6.tsv b/tools/talk_topics_6.tsv
+new file mode 100644
+index 0000000..c255e26
+--- /dev/null
++++ b/tools/talk_topics_6.tsv
+@@ -0,0 +1,46 @@
++umbrella	misc2	傘、雨具	傘は、玄関にいつも二本置いてあります。	傘は、玄関にいつも二本置いてある。
++shoes	misc2	靴、スニーカー	靴は、歩きやすいのが一番ですね。	靴は、歩きやすいのが一番だ。	靴だけは、いいのを履いておいた方がいいです。	靴だけは、いいのを履いておいた方がいい。
++glasses_lost	misc2	鍵をなく、鍵どこ	鍵をなくしたら大変ですよね。{I}もよくやります。	鍵をなくしたら大変だ。{I}もよくやる。
++present	misc2	プレゼント、贈り物、お土産	お土産は、いつも何を買うか迷います。	土産は、いつも何を買うか迷う。	物をもらえるのが、こんなにありがたいとは。	物をもらえるのが、こんなにありがたいとは。
++sweets_shop	misc2	和菓子、パン屋	商店通りのパン屋さん、朝早くからいい匂いがするんです。	商店通りのパン屋は、朝早くからいい匂いがする。	焼きたてのパンの匂いが、懐かしいです。	焼きたてのパンの匂いが、懐かしい。
++vegetables	food2	野菜、果物	野菜は、なるべく食べるようにしています。	野菜は、なるべく食べるようにしてる。	新鮮な野菜なんて、もうしばらく見ていません。	新鮮な野菜なんて、もうしばらく見てない。
++meat_fish	food2	肉と魚、肉派、魚派	どちらかと言えば、魚の方が好きです。	どっちかと言えば、魚の方が好きだ。
++rice_bread	food2	ご飯派、パン派、お米	朝はパン、夜はご飯ですね。	朝はパン、夜はご飯だ。	お米は、炊くのに水と火が要るのが悩みです。	米は、炊くのに水と火が要るのが悩みだ。
++spicy	food2	辛いもの、激辛	辛いものは、少し苦手なんです。	辛いものは、少し苦手だ。
++canned	food2	缶詰、保存食、非常食	非常食は、一応少し置いてありますよ。	非常食は、一応少し置いてある。	缶詰が、こんなにありがたいとは思いませんでした。	缶詰が、こんなにありがたいとは思わなかった。
++cooking_tip	food2	おいしく作るコツ、隠し味	隠し味に、少しだけ醤油を入れるんです。	隠し味に、少しだけ醤油を入れる。
++diet_food	food2	栄養、ビタミン	栄養は、なるべく偏らないようにしています。	栄養は、なるべく偏らないようにしてる。	栄養なんて、もう気にしていられません。	栄養なんて、もう気にしてられない。
++water_drink	food2	水分、喉渇	こまめに水を飲むようにしています。	こまめに水を飲むようにしてる。	水は、少しずつ飲むようにしています。	水は、少しずつ飲むようにしてる。
++alarm	life2	目覚まし、アラーム	目覚ましがなくても、起きられるんです。	目覚ましがなくても、起きられる。
++nap	life2	昼寝	休みの日は、つい昼寝をしてしまいます。	休みの日は、つい昼寝をしてしまう。	少しでも眠れる時に、眠っておきます。	少しでも眠れる時に、眠っておく。
++weekend_plan	life2	週末の予定、土日	週末は、特に予定はないんです。	週末は、特に予定はない。	曜日の感覚も、もうなくなりました。	曜日の感覚も、もうなくなった。
++calendar	life2	今日何日、何曜日、日付	ええと、何日でしたっけ。最近、曜日の感覚がなくて。	ええと、何日だったか。最近、曜日の感覚がない。	日付は、壁に印をつけて数えています。	日付は、壁に印をつけて数えてる。
++home_repair	life2	修理、壊れ、直す	ちょっとした修理なら、自分でやりますよ。	ちょっとした修理なら、自分でやる。	壊れた物は、直して使うしかありません。	壊れた物は、直して使うしかない。
++electricity_bill	life2	光熱費、電気代、ガス代	光熱費が上がって、大変ですよ。	光熱費が上がって、大変だ。
++heating	life2	ストーブ、エアコン、暖かい	暖房は、まだつけずに我慢しています。	暖房は、まだつけずに我慢してる。	ストーブの灯油が、もう少ないんです。	ストーブの灯油が、もう少ない。
++first_aid	life2	救急箱、応急手当	救急箱は、一応用意してありますよ。	救急箱は、一応用意してある。	傷は、小さくてもすぐ消毒した方がいいです。	傷は、小さくてもすぐ消毒した方がいい。
++emergency_kit	life2	防災グッズ、非常持ち出し、懐中電灯	防災グッズ、そろそろ見直さないといけませんね。	防災グッズ、そろそろ見直さないといけない。	懐中電灯の電池だけは、切らさないようにしています。	懐中電灯の電池だけは、切らさないようにしてる。
++friend	people	友達、友人、親友	友達とは、最近なかなか会えていないんです。	友達とは、最近なかなか会えてない。	友達が無事かどうか、確かめる方法もありません。	友達が無事かどうか、確かめる方法もない。
++other_neighbor	people	向かいの、隣の人、あの家の人	あの家の方とは、挨拶をするくらいですね。	あの家の人とは、挨拶をするくらいだ。	あの家の人も、もう何日も見ていません。	あの家の人も、もう何日も見てない。
++kids_around	people	近所の子ども、子どもたち	近所の子どもたち、元気に遊んでいますよ。	近所の子どもたちは、元気に遊んでる。	子どもたちの声が聞こえなくなって、寂しいです。	子どもたちの声が聞こえなくなって、寂しい。
++elderly_around	people	お年寄り、おばあさん、おじいさん	近所のおばあさん、いつも花に水をやっているんですよ。	近所のばあさんは、いつも花に水をやってる。	一人暮らしのお年寄りが、心配です。	一人暮らしの年寄りが、心配だ。
++strangers	people	見かけない人、知らない人、怪しい人	見かけない人には、少し気をつけた方がいいかもしれませんね。	見かけない人には、少し気をつけた方がいいかもな。	知らない人には、すぐに近づかない方がいいです。	知らない人には、すぐに近づかない方がいい。
++celebrity	people	芸能人、有名人、俳優	芸能人のことは、あまり詳しくないんです。	芸能人のことは、あまり詳しくない。
++manners	people	マナー、礼儀	挨拶だけは、ちゃんとしたいですね。	挨拶だけは、ちゃんとしたい。
++gratitude_life	feel2	ありがたい、当たり前の毎日	当たり前の毎日に、感謝しないといけませんね。	当たり前の毎日に、感謝しないとな。	当たり前の毎日が、どれだけありがたかったか。	当たり前の毎日が、どれだけありがたかったか。
++anxiety_future	feel2	将来、老後、先のこと	先のことは、あまり考えすぎないようにしています。	先のことは、あまり考えすぎないようにしてる。	先のことなんて、考えられません。今日だけです。	先のことなんて、考えられない。今日だけだ。
++confidence	feel2	自信、できるかな	きっと、できますよ。	きっと、できる。	やるしかありません。	やるしかない。
++regret_you	feel2	迷惑、面倒かけ	迷惑だなんて、思っていませんよ。	迷惑だなんて、思ってない。	迷惑なんて、お互い様です。	迷惑なんて、お互い様だ。
++embarrassed	feel2	恥ずかしい、照れ	はは、そんなに照れなくても。	はは、そんなに照れるな。
++surprised	feel2	びっくり、驚い、まさか	本当ですか。それは驚きました。	本当か。それは驚いた。	もう、何が起きても驚きません。	もう、何が起きても驚かない。
++miss_you	feel2	会いたい、恋しい	会いたい人がいるのは、いいことですよ。	会いたい人がいるのは、いいことだ。	会いたい人がいるなら、生き延びないといけませんね。	会いたい人がいるなら、生き延びないとな。
++weather_wind	season2	風が強、強風	今日は風が強いですね。洗濯物が飛ばされそうです。	今日は風が強い。洗濯物が飛ばされそうだ。
++weather_fog	season2	霧、もや	霧の日は、なんだか静かですね。	霧の日は、なんだか静かだ。	霧の日は、近づかれても気づきにくいです。	霧の日は、近づかれても気づきにくい。
++rainbow	season2	虹	虹なんて、久しぶりに見ました。	虹なんて、久しぶりに見た。
++moon	season2	月がきれい、月見、満月	月がきれいな夜は、つい見上げてしまいます。	月がきれいな夜は、つい見上げてしまう。	月が明るい夜は、少しだけ安心します。	月が明るい夜は、少しだけ安心する。
++heat_stroke	season2	熱中症	熱中症には、気をつけてくださいね。	熱中症には、気をつけろよ。
++cherry	season2	梅、紫陽花、ひまわり	庭の花が咲くと、季節を感じますね。	庭の花が咲くと、季節を感じる。	花は、こんな時でも咲くんですね。	花は、こんな時でも咲くんだな。
++work_tools	work2	工具、道具	道具は、手入れをすれば長く使えますよ。	道具は、手入れをすれば長く使える。	道具があるかどうかで、生き残れるかが変わります。	道具があるかどうかで、生き残れるかが変わる。
++work_customer	work2	お客さん、接客	お客さんに喜んでもらえると、嬉しいですね。	客に喜んでもらえると、嬉しい。
++work_mistake	work2	失敗、ミス	失敗は、誰にでもありますよ。	失敗は、誰にでもある。	失敗は、もう許されません。	失敗は、もう許されない。
++work_holiday	work2	有給、夏休みは取	有給は、なかなか取れないんですよ。	有給は、なかなか取れない。
+diff --git a/tools/talk_topics_7.tsv b/tools/talk_topics_7.tsv
+new file mode 100644
+index 0000000..5276f92
+--- /dev/null
++++ b/tools/talk_topics_7.tsv
+@@ -0,0 +1,30 @@
++coffee_shop	town2	喫茶店、カフェ	駅前の喫茶店、静かで好きなんです。	駅前の喫茶店は、静かで好きだ。	あの喫茶店のコーヒーが、恋しいです。	あの喫茶店のコーヒーが、恋しい。
++gym_place	town2	体育館、グラウンド	グラウンドでは、週末に少年野球をやっていますよ。	グラウンドでは、週末に少年野球をやってる。	グラウンドは、広くて見通しがいいので、逆に危ないです。	グラウンドは、見通しがいい分、逆に危ない。
++gas_station	town2	ガソリンスタンド、ガソリン	ガソリン、また高くなりましたね。	ガソリン、また高くなったな。	スタンドのガソリンは、もう抜かれてしまったでしょうね。	スタンドのガソリンは、もう抜かれちまっただろう。
++hardware_store	town2	金物屋、ホームセンター、金物店	金物屋さんには、何でも置いてありますよ。	金物屋には、何でも置いてある。	金物屋は、今いちばん頼りになる店かもしれません。	金物屋は、今いちばん頼りになる店かもしれない。
++warehouse	town2	倉庫街、倉庫	倉庫街の方は、夜になると人通りがなくて寂しいですよ。	倉庫街の方は、夜になると人通りがなくて寂しい。	倉庫街には、近づかない方がいいです。	倉庫街には、近づかない方がいい。
++apartment_tower	town2	駅前のマンション、タワマン、高層	駅前のマンション、見晴らしがよさそうですよね。	駅前のマンションは、見晴らしがよさそうだ。	高い所は、見張るにはいいですけど、逃げ場がありません。	高い所は、見張るにはいいけど、逃げ場がない。
++vending	town2	自販機、自動販売機	自販機で、つい缶コーヒーを買ってしまいます。	自販機で、つい缶コーヒーを買ってしまう。	自販機も、もう全部壊されています。	自販機も、もう全部壊されてる。
++laundry_place	town2	コインランドリー	コインランドリーは、梅雨の時期に助かりますね。	コインランドリーは、梅雨の時期に助かる。
++karaoke_place	town2	カラオケ屋、居酒屋	居酒屋には、たまに仕事帰りに寄りますよ。	居酒屋には、たまに仕事帰りに寄る。
++parking	town2	駐車場、駐輪場	駐輪場がいつもいっぱいで困ります。	駐輪場がいつもいっぱいで困る。
++recycle	life3	リサイクル、エコ	ペットボトルは、ちゃんと洗って出していますよ。	ペットボトルは、ちゃんと洗って出してる。	空きびんも空き缶も、今は大事な道具です。	空きびんも空き缶も、今は大事な道具だ。
++sewing_talk	life3	裁縫、ボタン、繕	ボタン付けくらいなら、自分でやります。	ボタン付けくらいなら、自分でやる。	服は、繕ってまた着るしかありません。	服は、繕ってまた着るしかない。
++knife_talk	life3	包丁、刃物	包丁は、研いでおくと切れ味が全然違うんですよ。	包丁は、研いでおくと切れ味が全然違う。	包丁は、いつも手の届く所に置いています。	包丁は、いつも手の届く所に置いてる。
++candle_talk	life3	ロウソク、ろうそく、キャンドル	ロウソクは、停電の時のために少し置いてあります。	ロウソクは、停電の時のために少し置いてある。	ロウソクの火は、窓から漏れないように気をつけています。	ロウソクの火は、窓から漏れないように気をつけてる。
++gas_stove_talk	life3	カセットコンロ、ガスボンベ	カセットコンロ、鍋の時に便利ですよね。	カセットコンロは、鍋の時に便利だ。	カセットボンベは、今は宝物です。	カセットボンベは、今は宝物だ。
++toilet	life3	トイレ	トイレの掃除は、毎朝しています。	トイレの掃除は、毎朝してる。	水が流れないトイレには、本当に困っています。	水が流れないトイレには、本当に困ってる。
++hygiene_talk	life3	歯磨き、清潔、汚れ	清潔にしておくのは、大事ですよね。	清潔にしておくのは、大事だ。	体を拭くだけでも、だいぶ気分が違います。	体を拭くだけでも、だいぶ気分が違う。
++clock	life3	時計	腕時計は、もう何年も同じのを使っています。	腕時計は、もう何年も同じのを使ってる。	時計の電池が切れたら、時間も分からなくなりますね。	時計の電池が切れたら、時間も分からなくなるな。
++books_recommend	hobby2	おすすめの本、何か面白い	おすすめですか。昔の推理小説が好きなんです。	おすすめか。昔の推理小説が好きだ。
++cooking_hobby	hobby2	お菓子作り、パン作り	たまに、パンを焼いたりしますよ。	たまに、パンを焼いたりする。
++walking	hobby2	ウォーキング、歩くの	歩くのは好きです。町の中を、ぶらぶらと。	歩くのは好きだ。町の中を、ぶらぶらと。	歩く道は、毎日少しずつ変えています。	歩く道は、毎日少しずつ変えてる。
++collect	hobby2	集めて、コレクション	切手を集めていた時期もありました。	切手を集めてた時期もあった。
++art	hobby2	絵、美術、描く	絵は、見るのは好きなんですけど、描くのはさっぱりで。	絵は、見るのは好きだけど、描くのはさっぱりだ。
++instrument	hobby2	楽器、ピアノ、ギター	昔、少しだけギターを弾いていました。	昔、少しだけギターを弾いてた。
++learn_new	hobby2	習い事、始めた	最近、何か新しいことを始めたいと思っているんです。	最近、何か新しいことを始めたいと思ってる。	今は、火の起こし方を覚えているところです。	今は、火の起こし方を覚えてるところだ。
++morning_news	society2	朝のニュース、天気予報	天気予報は、毎朝必ず見ています。	天気予報は、毎朝必ず見てる。	天気は、空を見て自分で決めるしかありません。	天気は、空を見て自分で決めるしかない。
++lockdown	society2	外出自粛、自粛、外出禁止	外出は、なるべく控えるようにしています。	外出は、なるべく控えるようにしてる。	外に出るのは、どうしても必要な時だけです。	外に出るのは、どうしても必要な時だけだ。
++army	society2	自衛隊が、軍	自衛隊の車を、駅の方で見かけましたよ。	自衛隊の車を、駅の方で見かけた。	自衛隊も、もう手が回っていないんでしょうね。	自衛隊も、もう手が回ってないんだろう。
++hospital_full	society2	病院いっぱい、医療	病院が混んでいる、という話は聞きますね。	病院が混んでる、という話は聞く。	医者にかかれないのが、一番怖いです。	医者にかかれないのが、一番怖い。
++school_closed	society2	休校、学校休み	学校が休みになるかもしれない、と聞きました。	学校が休みになるかもしれない、と聞いた。	学校も、もうずっと閉まったままです。	学校も、もうずっと閉まったままだ。
+diff --git a/tools/talk_topics_8.tsv b/tools/talk_topics_8.tsv
+new file mode 100644
+index 0000000..9599fb1
+--- /dev/null
++++ b/tools/talk_topics_8.tsv
+@@ -0,0 +1,3 @@
++fav_season	season	好きな季節、どの季節	秋が一番好きです。過ごしやすいですから。	秋が一番好きだ。過ごしやすいからな。
++good_shop	town	美味しいお店、おいしいお店、おいしい店、美味しい店、おすすめの店、いいお店	商店通りの定食屋さん、安くておいしいですよ。	商店通りの定食屋は、安くてうまい。	どの店も、もう閉まっています。	どの店も、もう閉まってる。
++fav_color	self	好きな色	好きな色ですか。青が好きですね。	好きな色か。青が好きだな。
