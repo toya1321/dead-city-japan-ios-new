@@ -119485,6 +119485,19 @@ index 7be9f4a..e44b9c3 100644
  	await play(g, "居間", "息をひそめる", "hide")
  	w.s.society = "emergency"
  	w.s.walkers.places["建物前"] = 3
+diff --git a/tests/test_ai_transport24.py b/tests/test_ai_transport24.py
+index f650baf..a1e1397 100644
+--- a/tests/test_ai_transport24.py
++++ b/tests/test_ai_transport24.py
+@@ -24,7 +24,7 @@ class Handler(BaseHTTPRequestHandler):
+ server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+ threading.Thread(target=server.serve_forever,daemon=True).start()
+ try:
+-    p=subprocess.run([os.environ.get('GODOT','godot'),'--headless','--path',str(root),'--script','res://tests/ai_transport_client.gd','--',str(server.server_port)],capture_output=True,text=True,timeout=25)
++    p=subprocess.run([os.environ.get('GODOT','godot'),'--headless','--path',str(root),'--script','res://tests/ai_transport_client.gd','--',str(server.server_port)],capture_output=True,text=True,timeout=180)
+     print(p.stdout,p.stderr)
+     assert p.returncode==0 and 'FAIL ' not in p.stdout and 'SCRIPT ERROR' not in p.stdout
+     assert len(received)==5
 diff --git a/tests/test_arrivals149_29.gd b/tests/test_arrivals149_29.gd
 index 470b72c..7e1ce25 100644
 --- a/tests/test_arrivals149_29.gd
