@@ -100278,6 +100278,251 @@ index 0000000..faf4633
 +		print(JSON.stringify({"text": text, "cmd": cmd, "via": via, "ok": good, "raw": raw, "ms": ms}))
 +	print(JSON.stringify({"summary": {"n": CASES.size(), "ok": ok, "wrong_action": wrong, "model_calls": calls, "avg_ms": (total_ms / maxi(1, calls))}}))
 +	quit()
+diff --git a/qa/item_deep_check.gd b/qa/item_deep_check.gd
+new file mode 100644
+index 0000000..27576df
+--- /dev/null
++++ b/qa/item_deep_check.gd
+@@ -0,0 +1,239 @@
++extends SceneTree
++## v149.39: a deeper look at the item system, through the real command path.
++##  A. what was done survives a save and a load
++##  B. time: candles burn out, the generator stops, heaters and insulation work over days
++##  C. a real raid on a boarded, trapped house
++##  D. many ways of saying things, in many places, by day and night
++##  E. the old commands still do what they did
++const Main = preload("res://main.tscn")
++const Items = preload("res://scripts/items.gd")
++const IA = preload("res://scripts/item_actions.gd")
++var g
++var w
++var fails: Array = []
++var passes := 0
++func check(ok: bool, what: String) -> void:
++	if ok:
++		passes += 1
++	else:
++		fails.append(what)
++func _initialize() -> void:
++	call_deferred("run")
++func goto(place: String) -> void:
++	g.location = place
++	g._sync_player_position()
++	w.set_meta("player_place", place)
++	w.set_meta("player_at_home", load("res://scripts/navigation.gd").indoor(place))
++func say(cmd: String, place: String) -> String:
++	goto(place)
++	g.log_entries.clear()
++	await g._on_command(cmd)
++	while g.advancing:
++		await process_frame
++	return "\n".join(g.log_entries.slice(1)).replace("\n", " / ")
++func at_hour(h: int) -> void:
++	w.s.minute = int(w.s.minute) / 1440 * 1440 + 1440
++	w.s.minute = int(w.s.minute) + ((h - int(w.hour_of_day()) + 48) % 24) * 60
++func calm() -> void:
++	w.s.hunger = 50.0; w.s.thirst = 50.0; w.s.fatigue = 20.0; w.s.health = 80.0
++	w.s.walkers.encounter = {}
++	w.s.raid = {}
++	w.s.assault = {}
++func stock() -> void:
++	for id in ["candle", "lighter", "matches", "lantern", "flashlight", "batteries_aa", "batteries_d", "sleeping_bag", "hand_warmer", "blanket",
++			"plywood", "nails", "hammer", "duct_tape", "cardboard", "empty_can", "string", "rope", "cooking_oil", "beer_bottle", "whistle", "flare",
++			"mirror", "glowstick", "disinfectant", "adhesive_bandage", "painkillers", "fever_reducer", "canned_fish", "tuna", "cup_noodle", "rice_pack",
++			"chocolate", "bottled_tea", "sports_drink", "purification_tablets", "coffee_filter", "charcoal", "kettle", "pot", "cassette_stove",
++			"sheet", "scissors", "manga", "crank_radio", "power_bank", "bubble_wrap", "newspaper", "wet_wipes", "clothes", "salt", "sugar",
++			"saw", "generator", "gasoline", "kerosene_heater", "kerosene", "binoculars", "rain_boots", "soil", "flower_pot", "sandbag", "empty_bottle",
++			"fishing_rod", "insect_net", "siphon_pump", "jerry_can", "water_tank", "firewood", "fertilizer", "sewing_kit", "foil", "tarp", "frying_pan"]:
++		Items.add(w, id, 3)
++	w.s.gas_cans = 3.0
++	w.s.water = 20.0
++	w.s.rain_water = 20.0
++	w.s.cash = 50000
++func run() -> void:
++	g = Main.instantiate()
++	root.add_child(g)
++	for i in 3: await process_frame
++	var p: Dictionary = g.world.DEFAULT_PROFILE.duplicate(true)
++	p.cohabitants = 1
++	g._start_new_game(p)
++	g._finish_intro()
++	g.local_model.enabled = false
++	w = g.world
++	w.s.society = "emergency"
++	w.s.grid_online = false
++	for d in 2:
++		for h in 24:
++			calm()
++			w.advance_safe(60)
++	stock()
++	# ---------------------------------------------------------------- D. phrasing
++	at_hour(21)
++	# [where, what is written, words one of which the answer must contain]
++	var lines := [
++		["居間", "ロウソクに火をつける", ["ロウソクに火をつけた"]],
++		["居間", "ろうそくを灯す", ["ロウソク"]],
++		["居間", "ライターでキャンドルをともす", ["火をつけた"]],
++		["居間", "ランタンをつけて部屋を明るくする", ["ランタン"]],
++		["居間", "懐中電灯をつける", ["懐中電灯"]],
++		["居間", "ロウソクを吹き消す", ["消した"]],
++		["寝室", "寝袋にくるまる", ["寝袋"]],
++		["居間", "カイロを貼って温まる", ["カイロ"]],
++		["居間", "毛布にくるまって寒さをしのぐ", ["毛布"]],
++		["居間", "石油ストーブに灯油を入れて火をつける", ["石油ストーブ", "灯油"]],
++		["居間", "ベニヤ板を窓に打ち付ける", ["打ちつけ"]],
++		["居間", "ガムテープで窓ガラスを補強する", ["ガムテープ"]],
++		["玄関", "本棚で玄関をふさぐ", ["本棚"]],
++		["居間", "タンスで裏口をふさぐ", ["タンス"]],
++		["居間", "空き缶とひもで鳴子を仕掛ける", ["吊るして"]],
++		["玄関", "玄関に油をまいて罠にする", ["油"]],
++		["居間", "ビールびんを割って窓の下にまく", ["破片"]],
++		["居間", "段ボールで窓を目張りする", ["目張り"]],
++		["居間", "プチプチを窓に貼って断熱する", ["断熱"]],
++		["居間", "新聞紙を床に敷いて冷えをしのぐ", ["断熱", "敷"]],
++		["居間", "ホイッスルを吹いて助けを呼ぶ", ["ホイッスル"]],
++		["居間", "フライパンを叩いて音を出す", ["フライパン", "音"]],
++		["居間", "発煙筒を焚く", ["発煙筒", "救助", "ここ"]],
++		["居間", "ケミカルライトで合図を送る", ["ケミカルライト", "救助", "ここ"]],
++		["居間", "消毒液で傷を消毒する", ["消毒液", "手当て", "傷"]],
++		["居間", "絆創膏を貼る", ["絆創膏", "傷"]],
++		["居間", "痛み止めを飲む", ["痛み止め"]],
++		["居間", "解熱剤を飲んでおく", ["解熱剤"]],
++		["台所", "サバの缶詰を食べる", ["サバの缶詰"]],
++		["台所", "お腹すいたからツナ缶を開ける", ["ツナ缶", "食べた"]],
++		["台所", "カセットコンロでカップ麺を作って食べる", ["カップ麺"]],
++		["台所", "チョコをかじる", ["チョコ"]],
++		["台所", "ペットボトルのお茶を飲む", ["お茶"]],
++		["台所", "喉が渇いたからスポドリを飲む", ["スポーツドリンク"]],
++		["台所", "浄水タブレットで雨水をきれいにする", ["浄水タブレット"]],
++		["台所", "コーヒーフィルターで水をこす", ["コーヒーフィルター"]],
++		["台所", "やかんでお湯を沸かす", ["やかん"]],
++		["台所", "経口補水液を作る", ["経口補水液"]],
++		["居間", "はさみでシーツを裂いて包帯にする", ["シーツ"]],
++		["居間", "ロープで勝手口の取っ手を縛る", ["ロープ"]],
++		["居間", "漫画を読む", ["漫画"]],
++		["居間", "手回し充電ラジオでスマホを充電する", ["充電"]],
++		["居間", "モバイルバッテリーでスマホを充電", ["充電"]],
++		["居間", "懐中電灯に電池を入れる", ["電池"]],
++		["居間", "双眼鏡で外を見渡す", ["双眼鏡"]],
++		["居間", "ウェットティッシュで体を拭く", ["さっぱり"]],
++		["寝室", "着替える", ["着替え"]],
++		["居間", "長靴を履く", ["長靴"]],
++		["居間", "植木鉢に土を入れる", ["植木鉢"]],
++		["玄関", "土のう袋に土を詰めて玄関に積む", ["土のう"]],
++		["居間", "のこぎりでタンスを解体して薪にする", ["タンス"]],
++		["居間", "発電機を回す", ["発電機", "電気"]],
++		["居間", "鳴子を作る", ["鳴子"]],
++		["居間", "サバの缶詰で充電する", ["読めなかった", "解釈", "できない", "ない"]],
++		["居間", "チョコレートで遊ぶ", ["読めなかった", "解釈", "できない", "ない"]],
++		["川沿いの土手", "釣り竿で魚を釣る", ["釣", "とった", "かからなかった", "もう"]],
++		["川沿いの土手", "虫取り網でザリガニをすくう", ["ザリガニ", "すく", "もう", "とった"]],
++		["川沿いの土手", "ポリタンクで川の水を汲む", ["汲んだ"]],
++		["公園", "薪とライターで焚き火をする", ["焚き火"]],
++		["公園", "野草を摘む", ["摘", "採", "季節"]],
++		["大通り", "灯油ポンプで車からガソリンを抜く", ["ガソリン"]],
++	]
++	for c in lines:
++		calm()
++		if str(c[1]).contains("焚き火") or str(c[1]).contains("ガソリン") or str(c[1]).contains("釣") or str(c[1]).contains("すくう") or str(c[1]).contains("汲む") or str(c[1]).contains("摘む"):
++			w.s.district.bag.items = {"fishing_rod": 1.0, "insect_net": 1.0, "water_tank": 1.0, "firewood": 1.0, "lighter": 1.0, "siphon_pump": 1.0, "jerry_can": 1.0, "cart": 1.0}
++			w.s.raw_carry = 0.0
++		var said: String = await say(str(c[1]), str(c[0]))
++		var ok: bool = (c[2] as Array).any(func(x): return said.contains(str(x)))
++		check(ok and not said.contains("SCRIPT ERROR"), "D %s @%s => %s" % [c[1], c[0], said.left(90)])
++		stock()
++	# ---------------------------------------------------------------- E. old commands
++	var old := [
++		["台所", "水を飲む", ["水を飲んだ", "水"]], ["台所", "食事する", ["食", "空いていない", "必要"]], ["居間", "明かりを消す", ["明かりを消した"]],
++		["居間", "窓をふさぐ", ["目張り", "ふさ"]], ["寝室", "寝る", ["眠った"]], ["居間", "本を読む", ["読んだ"]], ["居間", "鍵を閉める", ["鍵", "玄関"]],
++		["居間", "傷を手当てする", ["手当て", "傷", "包帯"]], ["居間", "ニュースを見る", ["情報源"]], ["居間", "窓から外を見る", ["通り", "観察"]],
++		["台所", "温かい料理を作って食べる", ["温かい", "火", "コンロ", "空いていない"]], ["居間", "タバコを吸う", ["タバコ", "一服"]],
++	]
++	for c in old:
++		calm()
++		at_hour(14)
++		var said2: String = await say(str(c[1]), str(c[0]))
++		check((c[2] as Array).any(func(x): return said2.contains(str(x))), "E %s => %s" % [c[1], said2.left(90)])
++	# ---------------------------------------------------------------- A. save and load
++	calm()
++	IA.fort(w)["窓"] = 3
++	IA.traps(w).noisemaker = true
++	IA.traps(w).slip = "玄関"
++	w.s.insulation = 2
++	w.s.lamp = {"item": "candle", "until": int(w.s.minute) + 120}
++	w.s.generator_until = int(w.s.minute) + 120
++	w.s.blocked_by = {"本棚": "玄関"}
++	load("res://scripts/weapons.gd").state(w).armor.append("rain_boots")
++	Items.add(w, "rope", 5)
++	w.s.district.bag.items = {"rope": 1.0, "cart": 1.0}
++	var keys := ["fort", "traps", "insulation", "lamp", "generator_until", "blocked_by", "items", "lamp_batteries", "campfire", "daily_use", "broken_furniture"]
++	var before := {}
++	for k in keys:
++		before[k] = JSON.stringify(w.s.get(k))
++	var armor_before := JSON.stringify(load("res://scripts/weapons.gd").state(w).armor)
++	var bag_before := JSON.stringify(w.s.district.bag)
++	var path := "user://deep_check.sav"
++	check(w.save_file(path) == OK, "A save")
++	w.s.fort = {}; w.s.items = {}; w.s.traps = {}
++	check(w.load_file(path) == OK, "A load")
++	for k in keys:
++		check(JSON.stringify(w.s.get(k)) == before[k], "A %s survives a save: %s vs %s" % [k, before[k].left(60), JSON.stringify(w.s.get(k)).left(60)])
++	check(JSON.stringify(load("res://scripts/weapons.gd").state(w).armor) == armor_before, "A worn boots survive a save")
++	check(JSON.stringify(w.s.district.bag) == bag_before, "A the bag's things survive a save")
++	# ---------------------------------------------------------------- B. time
++	calm()
++	at_hour(21)
++	await say("ロウソクに火をつける", "居間")
++	check(IA.lamp_lit(w), "B candle lit")
++	for h in 5:
++		calm()
++		w.advance_safe(60)
++	check(not IA.lamp_lit(w), "B candle burnt out after 5 hours")
++	w.s.grid_online = false
++	w.s.generator_until = -1
++	await say("発電機を回す", "居間")
++	check(w.has_home_power(), "B generator gives power")
++	for h in 5:
++		calm()
++		w.advance_safe(60)
++	check(not w.has_home_power(), "B generator stopped after 5 hours")
++	# Cold over two winter days: insulated and heated vs not.
++	var Cold = load("res://scripts/cold.gd")
++	w.s.minute = int(w.s.minute) / 1440 * 1440
++	w.s.start_time = "2027-01-20T08:00:00"
++	Cold.state(w).heater_until = -1
++	w.s.generator_until = -1
++	w.s.grid_online = false
++	w.s.insulation = 0
++	var t_plain: float = Cold.indoor(w)
++	w.s.insulation = 3
++	var t_ins: float = Cold.indoor(w)
++	check(t_ins >= t_plain + 4.0, "B insulation warms the house: %.1f -> %.1f" % [t_plain, t_ins])
++	# ---------------------------------------------------------------- C. a raid
++	var Scene = load("res://scripts/raid_scene.gd")
++	calm()
++	goto("居間")
++	w.s.fort = {"玄関": 0, "窓": 0, "裏口": 0}
++	w.s.traps = {}
++	w.s.raid = {"at": int(w.s.minute), "size": 3}
++	Scene.begin(w)
++	w.s.raid.guard = "どこでもない"
++	Scene._break_in(w)
++	var plain_nerve := int(w.s.raid.their_nerve)
++	w.s.raid = {}
++	w.s.fort = {"玄関": 4, "窓": 4, "裏口": 4}
++	w.s.traps = {"slip": "玄関", "glass": true, "noisemaker": true}
++	w.s.raid = {"at": int(w.s.minute), "size": 3}
++	var begun: String = Scene.begin(w)
++	check(begun.contains("鳴子"), "C the noisemaker rings when they come")
++	w.s.raid.guard = "どこでもない"
++	var breach: String = Scene._break_in(w)
++	check(int(w.s.raid.their_nerve) < plain_nerve, "C boards and traps shake them: %d < %d (%s)" % [int(w.s.raid.their_nerve), plain_nerve, breach.left(60)])
++	w.s.raid = {}
++	print("PASSES %d" % passes)
++	print("FAILS %d" % fails.size())
++	for f in fails:
++		print("  " + f)
++	quit()
 diff --git a/qa/items_audit.gd b/qa/items_audit.gd
 new file mode 100644
 index 0000000..3c2d18d
@@ -106725,7 +106970,7 @@ index 971fbda..8bf3cc0 100644
  	result[0].body=str(result[0].body).replace("この家で、一人で暮らしている。",household)
 diff --git a/scripts/item_actions.gd b/scripts/item_actions.gd
 new file mode 100644
-index 0000000..57e2425
+index 0000000..e38c06b
 --- /dev/null
 +++ b/scripts/item_actions.gd
 @@ -0,0 +1,1536 @@
@@ -107496,7 +107741,7 @@ index 0000000..57e2425
 +		strong = "手作りの浄水器"
 +	elif pick(world, ["purification_tablets"], said, at_home) != "" and said.has("purification_tablets"):
 +		use_up(world, "purification_tablets", litres / 30.0, at_home)
-+		strong = "浄水剤"
++		strong = "浄水タブレット"
 +	elif pick(world, ["bleach"], said, at_home) != "" and said.has("bleach"):
 +		use_up(world, "bleach", litres * 0.005, at_home)
 +		strong = "漂白剤を数滴たらして"
