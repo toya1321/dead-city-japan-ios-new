@@ -109424,10 +109424,10 @@ index 971fbda..8bf3cc0 100644
  	result[0].body=str(result[0].body).replace("この家で、一人で暮らしている。",household)
 diff --git a/scripts/item_actions.gd b/scripts/item_actions.gd
 new file mode 100644
-index 0000000..94f4e65
+index 0000000..ada581c
 --- /dev/null
 +++ b/scripts/item_actions.gd
-@@ -0,0 +1,1541 @@
+@@ -0,0 +1,1577 @@
 +extends RefCounted
 +## v149.39: doing things with what you have (docs/ITEMS_VERBS.md, first wave).
 +##
@@ -109458,6 +109458,19 @@ index 0000000..94f4e65
 +			out.append(str(h[1]))
 +			used = used.replace(str(h[2]), "　")
 +	return out
++
++## v149.40: what the player said to do it with ("雪で体を拭く" → "雪"), or "".
++static func instrument(cmd: String) -> String:
++	var re := RegEx.create_from_string("^(.{1,14}?)で(?!は|も)")
++	var m := re.search(cmd.strip_edges())
++	if m == null:
++		return ""
++	var w := m.get_string(1)
++	# Not a thing: "家で", "ここで", "台所で", "みんなで"…
++	for not_thing in ["家", "ここ", "そこ", "台所", "居間", "風呂", "風呂場", "みんな", "一人", "二人", "急い", "自分", "外"]:
++		if w == not_thing or w.ends_with("の" + not_thing):
++			return ""
++	return w
 +
 +## How many of a thing the player can reach: the bag, then home (when at home).
 +static func have(world, id: String, at_home: bool) -> float:
@@ -110638,6 +110651,12 @@ index 0000000..94f4e65
 +
 +static func plant(world, said: Array, at_home: bool) -> String:
 +	if said.has("flower_pot") and have(world, "flower_pot", at_home) > 0.0:
++		# What was named to go in it, if not soil.
++		var other: Array = said.filter(func(id): return not id in ["flower_pot", "potting_soil", "soil"])
++		if not other.is_empty():
++			if str(other[0]) == "fertilizer":
++				return "植木鉢には、まず土が要る。肥料は、種を植えてから足すものだ。"
++			return "%sでは、植物は育たない。植木鉢には土を入れる。" % name_of(str(other[0]))
 +		var dirt := pick(world, ["potting_soil", "soil"], said, at_home)
 +		if dirt.is_empty():
 +			return "植木鉢に入れる土がない。（培養土か、公園や神社の土）"
@@ -110736,7 +110755,7 @@ index 0000000..94f4e65
 +	var world = game.world
 +	var f := furniture_in(cmd)
 +	if not f.is_empty() and has_word(cmd, BREAK_WORDS):
-+		return break_furniture(world, f, said, at_home)
++		return break_furniture(world, f, said, at_home, cmd)
 +	if not f.is_empty() and (has_word(cmd, FORT_WORDS) or has_word(cmd, ["ふさ", "塞", "押し"])):
 +		return furniture_block(world, cmd, f, at_home)
 +	if has_word(cmd, GENERATOR_WORDS):
@@ -110777,9 +110796,13 @@ index 0000000..94f4e65
 +	load("res://scripts/walkers.gd").make_sound(world, 20)
 +	return "%sを%sの前まで、少しずつ押していった（20分）。重さで、外からは簡単には開かない。汗だくになった。（出入りするときは、どかす必要がある）" % [f, spot]
 +
-+static func break_furniture(world, f: String, said: Array, at_home: bool) -> String:
++static func break_furniture(world, f: String, said: Array, at_home: bool, cmd: String = "") -> String:
 +	if not at_home:
 +		return "家具は家の中にある。"
++	# Named something that is no tool ("雪で本棚を解体する").
++	var with := instrument(cmd)
++	if not with.is_empty() and said.all(func(id): return not (Catalog.is_a(str(id), "tool") or Catalog.is_a(str(id), "blade") or Catalog.is_a(str(id), "blunt"))):
++		return "%sでは、%sは壊せない。（のこぎり、斧、大ハンマー、バール）" % [with, f]
 +	if not said.is_empty() and said.all(func(id): return not (Catalog.is_a(str(id), "tool") or Catalog.is_a(str(id), "blade") or Catalog.is_a(str(id), "blunt"))):
 +		return "%sでは、%sは壊せない。" % [name_of(str(said[0])), f]
 +	var tool := pick_tag(world, ["tool", "blade", "blunt"], said, at_home, ["saw", "axe", "machete", "sledgehammer", "hammer", "bar"])
@@ -110911,6 +110934,19 @@ index 0000000..94f4e65
 +	var wash_things := ["wet_wipes", "soap", "towel", "toothbrush", "bandana", "baking_soda", "vinegar", "disinfectant", "gloves_medical"]
 +	if not said.is_empty() and said.all(func(id): return not id in wash_things and id != "clothes"):
 +		return "%sでは、体は拭けない。" % name_of(str(said[0]))
++	# Named something that is not in the ledger as a thing to wash with.
++	var with := instrument(cmd)
++	if not with.is_empty() and said.is_empty():
++		if with in ["水", "お湯", "湯", "ぬるま湯", "雨水"]:
++			var tap: bool = world.tap_available()
++			if not tap and float(world.s.get("water", 0.0)) < 0.5:
++				return "体を拭くほどの水がない。"
++			if not tap:
++				world.s.water = float(world.s.water) - 0.5
++			Mood.change(world.s, 2.0)
++			world.advance_safe(15)
++			return "%sで布を湿らせて、体を拭いた（15分）。少しさっぱりした。" % with
++		return "%sでは、体は拭けない。" % with
 +	var thing := pick(world, wash_things, said, at_home)
 +	if thing.is_empty():
 +		return "体を拭く物がない。（ウェットティッシュ、石けんとタオル）"
@@ -122442,7 +122478,7 @@ index 0000000..58cee0c
 @@ -0,0 +1 @@
 +uid://ck2j3wt3f1ok6
 diff --git a/scripts/weapons.gd b/scripts/weapons.gd
-index 1e93ac4..dde5216 100644
+index 1e93ac4..f10778c 100644
 --- a/scripts/weapons.gd
 +++ b/scripts/weapons.gd
 @@ -26,6 +26,9 @@ const TYPES := {
@@ -122471,6 +122507,15 @@ index 1e93ac4..dde5216 100644
  const WOUND_NAMES := {"bruise": "打撲", "cut": "裂傷", "fracture": "骨折", "bleeding": "出血", "bite": "噛み傷"}
  const PART_NAMES := {"arms": "腕", "hands": "手", "legs": "脚", "torso": "胴", "head": "頭", "neck": "首"}
  ## Hours until a wound stops mattering (untreated / treated).
+@@ -280,7 +289,7 @@ static func craft(world, what: String, at_home: bool) -> String:
+ 			if str(st.held) == "knife":
+ 				st.held = "spear"
+ 			world.advance_safe(30)
+-			return "物干し竿の先に包丁をガムテープで固く巻きつけた。間合いは長いが、狭い場所では振り回せない。包丁は竿の先になった。（30分）"
++			return "物干し竿の先に包丁をガムテープで固く巻きつけた。物干し竿の槍ができた。間合いは長いが、狭い場所では振り回せない。包丁は竿の先になった。（30分）"
+ 		"magazine":
+ 			if not at_home:
+ 				return "雑誌とガムテープは家にある。"
 diff --git a/scripts/world.gd b/scripts/world.gd
 index 5d08c00..4469785 100644
 --- a/scripts/world.gd
@@ -124727,6 +124772,51 @@ index 0000000..bef856e
 +++ b/tests/test_item_actions2_149_39.gd.uid
 @@ -0,0 +1 @@
 +uid://bcscf363otrqi
+diff --git a/tests/test_item_misfit149_40.gd b/tests/test_item_misfit149_40.gd
+new file mode 100644
+index 0000000..908d3ba
+--- /dev/null
++++ b/tests/test_item_misfit149_40.gd
+@@ -0,0 +1,32 @@
++extends SceneTree
++## v149.40: a thing named that cannot do the job is refused, not swapped for
++## another thing the player happens to have.
++const Main = preload("res://main.tscn")
++const Items = preload("res://scripts/items.gd")
++const IA = preload("res://scripts/item_actions.gd")
++var fails: Array = []
++func _initialize() -> void:
++	call_deferred("run")
++func run() -> void:
++	var g = Main.instantiate()
++	root.add_child(g)
++	for i in 3: await process_frame
++	g._start_new_game(g.world.DEFAULT_PROFILE.duplicate(true))
++	g._finish_intro()
++	var w = g.world
++	for id in ["towel", "soap", "saw", "hammer", "flower_pot", "soil", "fertilizer", "book"]:
++		Items.add(w, id, 3)
++	g.location = "居間"
++	var cases := {
++		"タオルで体を拭く": "タオルで、体の汚れを落とした", "水で体を拭く": "水で布を湿らせて", "雪で体を拭く": "雪では、体は拭けない", "本で体を拭く": "本では、体は拭けない",
++		"のこぎりで本棚を解体する": "のこぎりで本棚をばらした", "雪で本棚を解体する": "雪では、本棚は壊せない", "本で本棚を解体する": "本では、本棚は壊せない",
++		"植木鉢に肥料を入れる": "まず土が要る", "植木鉢に粘土を入れる": "粘土では、植物は育たない", "植木鉢に土を入れる": "土を入れ直した",
++	}
++	for c in cases:
++		var said: String = IA.handle(g, c)
++		if not said.contains(str(cases[c])):
++			fails.append("%s => %s" % [c, said])
++	for f in fails:
++		print("FAIL ", f)
++	print("misfit: %d failures" % fails.size())
++	quit(1 if fails.size() > 0 else 0)
+diff --git a/tests/test_item_misfit149_40.gd.uid b/tests/test_item_misfit149_40.gd.uid
+new file mode 100644
+index 0000000..b9214aa
+--- /dev/null
++++ b/tests/test_item_misfit149_40.gd.uid
+@@ -0,0 +1 @@
++uid://dml0a6ymvjqhn
 diff --git a/tests/test_items149_39.gd b/tests/test_items149_39.gd
 new file mode 100644
 index 0000000..7fb458d
