@@ -114699,10 +114699,10 @@ index 5b507de..6610b8f 100644
  	if from in DEPARTMENT or to in DEPARTMENT:
 diff --git a/scripts/neighbor_talk.gd b/scripts/neighbor_talk.gd
 new file mode 100644
-index 0000000..3a50b4a
+index 0000000..7bbc251
 --- /dev/null
 +++ b/scripts/neighbor_talk.gd
-@@ -0,0 +1,646 @@
+@@ -0,0 +1,842 @@
 +extends RefCounted
 +## v149.40: everyday conversation in each person's own voice.
 +## Common things people say to each other are answered from written lines
@@ -114722,7 +114722,7 @@ index 0000000..3a50b4a
 +	["call", ["ちょっといい", "すみません", "あの、", "お時間", "少しいい"]],
 +	["hobby", ["趣味", "週末", "休みの日", "休日", "暇な時", "好きなこと"]],
 +	["cold", ["寒い", "寒く", "冷える", "冷えて", "暑い", "暑く"]],
-+	["weather", ["天気", "雨", "晴れ", "寒い", "暑い", "寒く", "暑く", "くもり", "曇り", "雪", "風が"]],
++	["weather", ["天気どう", "天気は", "いい天気", "天気", "雨", "晴れ", "寒い", "暑い", "寒く", "暑く", "くもり", "曇り", "雪", "風が"]],
 +	["work", ["仕事", "お勤め", "何してる人", "何をしてる人", "職業", "会社", "学校", "働いて"]],
 +	["family", ["家族", "奥さん", "奥様", "ご主人", "お子様", "旦那", "お子さん", "子ども", "子供", "ご両親", "一人暮らし", "ひとり暮らし", "お孫"]],
 +	["food", ["ご飯", "ごはん", "食べ物", "料理", "夕飯", "晩ごはん", "お昼", "好きな食べ", "スーパー", "買い物"]],
@@ -115047,7 +115047,15 @@ index 0000000..3a50b4a
 +	var g := _gender(p)
 +	var table: Dictionary = (CRISIS if crisis else NORMAL).get(voice, (CRISIS if crisis else NORMAL)["calm"])
 +	var text := ""
-+	if topic == "weather" and not crisis:
++	if not crisis:
++		var own := persona_line(p, voice, topic)
++		if own.is_empty():
++			own = cond_line(world, p, voice, topic)
++		if not own.is_empty():
++			text = own
++	if not text.is_empty():
++		pass
++	elif topic == "weather" and not crisis:
 +		var w: Dictionary = WEATHER.get(str(world.s.get("weather", "cloudy")), WEATHER["cloudy"])
 +		text = _entry(w.get(voice, w["calm"]), g)
 +	elif not _ledger(topic).is_empty() and not table.has(topic) and not (EXTRA_CRISIS if crisis else EXTRA).get(voice, {}).has(topic):
@@ -115245,8 +115253,8 @@ index 0000000..3a50b4a
 +	return false
 +
 +## The more-to-say line for a topic in this voice, or "".
-+static func more_line(p: Dictionary, voice: String, topic: String) -> String:
-+	var row: Array = Ledger.MORE.get(topic, [])
++static func more_line(p: Dictionary, voice: String, topic: String, depth: int = 0) -> String:
++	var row: Array = (Ledger.MORE if depth == 0 else Ledger.MORE2).get(topic, [])
 +	if row.is_empty():
 +		return ""
 +	return render(p, voice, str(row[0]), str(row[1]))
@@ -115346,6 +115354,194 @@ index 0000000..3a50b4a
 +	for pair in [["してるんだ？", "してるの？"], ["んだ？", "の？"], ["のか？", "の？"], ["るか？", "る？"], ["あるか？", "ある？"], ["好きか？", "好き？"], ["何だ？", "何？"], ["だ？", "？"], ["してくれ。", "してね。"], ["くれ。", "ね。"], ["だったな。", "だったね。"], ["てたな。", "てたね。"], ["てみるか。", "てみようかな。"], ["てみる。", "てみるね。"], ["いいな。", "いいね。"], ["か？", "？"]]:
 +		text = text.replace(pair[0], pair[1])
 +	return text
++
++# ---------------------------------------------------------------------------
++# v149.40: lines for the situation (Valve's rule matching), and the person's
++# own life from the residents roster (family, work, habits, character, age).
++
++static func season_of(world) -> String:
++	var m := int(load("res://scripts/cold.gd")._date(world).month)
++	return "spring" if m in [3, 4, 5] else ("summer" if m in [6, 7, 8] else ("autumn" if m in [9, 10, 11] else "winter"))
++
++static func time_slot(world) -> String:
++	var h := int(world.hour_of_day())
++	return "night" if (h >= 22 or h < 4) else ("morning" if h < 10 else ("day" if h < 17 else "evening"))
++
++## A fact about the moment or the person, for a condition ("weather=rain").
++static func _holds(world, p: Dictionary, cond: String) -> bool:
++	# "weather!=rain": only a filter, it does not make a line more specific.
++	if cond.contains("!="):
++		return not _holds(world, p, cond.replace("!=", "="))
++	if cond.begins_with("trust>="):
++		return int(p.get("trust", 0)) >= int(cond.trim_prefix("trust>="))
++	var k := cond.get_slice("=", 0)
++	var v := cond.get_slice("=", 1)
++	match k:
++		"weather":
++			return str(world.s.get("weather", "")) == v
++		"time":
++			return time_slot(world) == v
++		"season":
++			return season_of(world) == v
++		"society":
++			return str(world.s.get("society", "normal")) == v
++		"band":
++			var age := int(p.get("age", 40))
++			return (v == "old" and age >= 60) or (v == "young" and age < 25) or (v == "adult" and age >= 25 and age < 60)
++		"family":
++			return str(persona(p).get("family", "")) == v
++		"kids":
++			# small: a child under ten at home; teen: the youngest is ten or older.
++			var me := persona(p)
++			var youngest := 99
++			for o in me.get("others", []):
++				if int(o.age) < 20 and int(o.age) + 15 <= int(me.get("age", 40)):
++					youngest = mini(youngest, int(o.age))
++			return (v == "small" and youngest < 10) or (v == "teen" and youngest >= 10 and youngest < 99)
++	return false
++
++## The line for this topic that fits the moment best (all its conditions
++## hold; the one with the most conditions wins; among equals, in turn).
++static func cond_line(world, p: Dictionary, voice: String, topic: String) -> String:
++	var best: Array = []
++	var best_n := 0
++	for row in Ledger.COND:
++		if str(row[0]) != topic:
++			continue
++		var conds: Array = row[1]
++		var ok := true
++		for c in conds:
++			ok = ok and _holds(world, p, str(c))
++		if not ok:
++			continue
++		var specific := conds.filter(func(c): return not str(c).contains("!=")).size()
++		if specific > best_n:
++			best_n = specific
++			best = [row]
++		elif specific == best_n:
++			best.append(row)
++	if best.is_empty():
++		return ""
++	var used: Dictionary = p.get("cond_used", {})
++	var pick: Array = best[int(used.get(topic, 0)) % best.size()]
++	used[topic] = int(used.get(topic, 0)) + 1
++	p.cond_used = used
++	return render(p, voice, str(pick[2]), str(pick[3]))
++
++## Who this person really is, from the residents roster.
++static func persona(p: Dictionary) -> Dictionary:
++	if p.has("persona_cache"):
++		return p.persona_cache
++	var out := {}
++	var res: Array = p.get("resident", [])
++	if res.size() == 3:
++		var h: Dictionary = load("res://scripts/residents.gd").listed(str(res[0]), int(res[1]))
++		if not h.is_empty():
++			var me: Dictionary = h.people[int(res[2])] if int(res[2]) < (h.people as Array).size() else {}
++			out.family = str(h.get("family", ""))
++			out.age = int(me.get("age", p.get("age", 40)))
++			out.trait = str(me.get("trait", ""))
++			var story := str(me.get("story", ""))
++			out.job_said = story.get_slice("。", 0)
++			out.habit = story.get_slice("。", 1) if story.get_slice("。", 1) != "" else ""
++			var others: Array = []
++			for k in (h.people as Array).size():
++				if k != int(res[2]):
++					others.append(h.people[k])
++			out.others = others
++	p.persona_cache = out
++	return out
++
++## A plain sentence ("犬の散歩が日課") said politely or plainly.
++static func _say(sentence: String, polite: bool) -> String:
++	var t := sentence.strip_edges().trim_suffix("。")
++	if t.is_empty():
++		return ""
++	var last := t.right(1)
++	if polite:
++		if t.ends_with("ている") or t.ends_with("てる"):
++			return t.trim_suffix("いる").trim_suffix("る") + ("います。" if t.ends_with("ている") else "ます。")
++		if last in ["る", "う", "く", "す", "つ", "む", "ぶ", "ぐ", "ぬ", "た", "い"]:
++			return t + "んです。"
++		return t + "なんです。"
++	if last in ["る", "う", "く", "す", "つ", "む", "ぶ", "ぐ", "ぬ", "た", "い"]:
++		return t + "。"
++	return t + "だ。"
++
++## The person's own answer about family, work, habits, character or age, or "".
++static func persona_line(p: Dictionary, voice: String, topic: String) -> String:
++	var me := persona(p)
++	if me.is_empty():
++		return ""
++	var fam := str(me.get("family", ""))
++	var age := int(me.get("age", 40))
++	var others: Array = me.get("others", [])
++	var kids := others.filter(func(o): return int(o.age) < 20 and int(o.age) + 15 <= age)
++	var pol := ""
++	var pla := ""
++	match topic:
++		"family", "live_alone", "spouse", "children", "marriage":
++			if age < 20:
++				pol = "家族と一緒に住んでます。うちは%sなんです。" % ("にぎやか" if others.size() >= 3 else "わりと静か")
++				pla = "家族と一緒に住んでる。うちは%sだ。" % ("にぎやか" if others.size() >= 3 else "わりと静か")
++			else:
++				match fam:
++					"子どものいる家族":
++						var youngest := 99
++						for k in kids:
++							youngest = mini(youngest, int(k.age))
++						var n := kids.size()
++						var count: String = ["一人", "二人", "三人", "四人"][clampi(n, 1, 4) - 1]
++						var which := ("下の子はまだ%d歳で、" % youngest) if n >= 2 else ("まだ%d歳で、" % youngest)
++						if youngest >= 13:
++							which = ("下の子ももう%d歳で、" % youngest) if n >= 2 else ("もう%d歳で、" % youngest)
++							pol = "子どもが%sいるんです。%s手はかからなくなりましたけど、口が達者になって。" % [count, which]
++							pla = "子どもが%sいる。%s手はかからなくなったけど、口が達者になってな。" % [count, which]
++						else:
++							pol = "子どもが%sいるんです。%s毎日にぎやかですよ。" % [count, which if youngest < 99 else ""]
++							pla = "子どもが%sいる。%s毎日にぎやかだ。" % [count, which if youngest < 99 else ""]
++					"単身の会社員":
++						pol = "一人暮らしです。仕事ばかりで、家には寝に帰るようなものですけど。"
++						pla = "一人暮らしだ。仕事ばかりで、家には寝に帰るようなもんだけど。"
++					"一人暮らしの高齢者":
++						pol = "連れ合いに先立たれて、今は一人なんです。子どもたちは遠くに住んでいて。"
++						pla = "連れ合いに先立たれて、今は一人だ。子どもたちは遠くに住んでる。"
++					"共働きの夫婦":
++						pol = "夫婦二人です。共働きなので、平日はすれ違いばかりですけど。"
++						pla = "夫婦二人だ。共働きだから、平日はすれ違いばかりだけど。"
++					"学生の一人暮らし":
++						pol = "学校に通うのに、一人で暮らしています。実家は少し遠いんです。"
++						pla = "学校に通うのに、一人で暮らしてる。実家は少し遠い。"
++					"老夫婦":
++						pol = "夫婦二人で、のんびり暮らしています。子どもたちはもう独立して。"
++						pla = "夫婦二人で、のんびり暮らしてる。子どもたちはもう独立した。"
++		"work", "job_hard", "school":
++			var job := str(me.get("job_said", ""))
++			if job.is_empty():
++				return ""
++			pol = _say(job, true)
++			pla = _say(job, false)
++		"hobby", "day_off", "habit":
++			var habit := str(me.get("habit", ""))
++			# Only what they do for fun, not their history.
++			if habit.is_empty() or not has_any(habit, ["好き", "日課", "趣味", "釣り", "散歩", "部", "休みの日", "出かける", "通って", "楽しみ", "集め", "育て", "作る", "見る", "読む", "弾く", "走る"]):
++				return ""
++			pol = _say(habit, true)
++			pla = _say(habit, false)
++		"personality":
++			var tr := str(me.get("trait", ""))
++			if tr.is_empty():
++				return ""
++			pol = "よく、%sだって言われます。自分では、よく分からないんですけど。" % tr
++			pla = "よく、%sだって言われる。自分じゃよく分からないけど。" % tr
++		"age":
++			if age >= 40:
++				return ""
++			pol = "%d歳です。" % age
++			pla = "%d歳だ。" % age
++	if pol.is_empty():
++		return ""
++	return render(p, voice, pol, pla)
 +
 +static func instructions() -> String:
 +	return category_instructions()
@@ -120090,7 +120286,7 @@ index 0000000..8ecfd8f
 @@ -0,0 +1 @@
 +uid://bpirh6ao8ekbg
 diff --git a/scripts/survivors.gd b/scripts/survivors.gd
-index 5ea74f7..e8b20b5 100644
+index 5ea74f7..d5bbb09 100644
 --- a/scripts/survivors.gd
 +++ b/scripts/survivors.gd
 @@ -89,11 +89,92 @@ static func _pick_weighted(rng: RandomNumberGenerator, weights: Dictionary) -> S
@@ -120452,7 +120648,7 @@ index 5ea74f7..e8b20b5 100644
  		return "tone_casual"
  	# Ordinary days: nothing has happened yet.
  	if not active(world):
-@@ -945,16 +1128,168 @@ static func reject_reason(world, id: String, line: String, speech: String) -> St
+@@ -945,16 +1128,169 @@ static func reject_reason(world, id: String, line: String, speech: String) -> St
  ## something else, which then goes to the model.
  static func topic_reply(world, id: String, text: String) -> String:
  	var topic := ""
@@ -120562,14 +120758,15 @@ index 5ea74f7..e8b20b5 100644
 +			p.pending_q = false
 +			p.said = n + 1
 +			var told: Dictionary = p.get("more_told", {})
-+			# Someone they hardly know does not open up.
-+			var more := "" if crisis or int(p.get("trust", 30)) < 15 or bool(told.get(last, false)) else NeighborTalk.more_line(p, voice, last)
++			# Someone they hardly know does not open up; a friend goes deeper.
++			var depth := int(told.get(last, 0))
++			var more := "" if crisis or int(p.get("trust", 30)) < 15 or depth >= 2 else NeighborTalk.more_line(p, voice, last, depth)
 +			if more.is_empty():
 +				var done := NeighborTalk.pick_voiced(NeighborTalk.WHY_NONE if NeighborTalk.has_any(t, NeighborTalk.WHY_WORDS) else NeighborTalk.NO_MORE, p, voice, n)
 +				# Nothing more on that: they move the talk on.
 +				var next := NeighborTalk.initiative(world, p, voice) if not crisis and n % 2 == 0 and int(p.get("trust", 30)) >= 20 else ""
 +				return done + ("　" + next if not next.is_empty() else "")
-+			told[last] = true
++			told[last] = depth + 1
 +			p.more_told = told
 +			return more
 +	if topic.is_empty():
@@ -120630,10 +120827,10 @@ index 5ea74f7..e8b20b5 100644
  	var g := 0 if str(p.gender) == "男性" else 1
 diff --git a/scripts/talk_topics.gd b/scripts/talk_topics.gd
 new file mode 100644
-index 0000000..5addbba
+index 0000000..6f28fc7
 --- /dev/null
 +++ b/scripts/talk_topics.gd
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,15 @@
 +extends RefCounted
 +## Generated by tools/build_talk.py from tools/talk_topics_*.tsv. Do not edit.
 +## [id, category, keywords, polite, plain, crisis polite, crisis plain]
@@ -120645,6 +120842,10 @@ index 0000000..5addbba
 +const MORE := {"ok": ["最近は、朝の散歩が日課になっていて。それで調子がいいのかもしれません。", "最近は朝の散歩が日課になってる。それで調子がいいのかもしれない。"], "news": ["テレビでは、病院に運ばれる人が増えているって言っていました。大げさならいいんですけど。", "テレビでは、病院に運ばれる人が増えてるって言ってた。大げさならいいんだけど。"], "news_seen": ["駅の向こうの病院が、急に面会禁止になったそうですよ。何かあったのかもしれませんね。", "駅の向こうの病院が、急に面会禁止になったらしい。何かあったのかもしれない。"], "weather": ["天気予報だと、明日は晴れるそうですよ。", "天気予報だと、明日は晴れるらしい。"], "cold": ["うちは、もうこたつを出しました。出すと、もうそこから動けなくて。", "うちは、もうこたつを出した。出すと、もうそこから動けない。"], "hot": ["麦茶を冷やしておくのが、夏の楽しみなんです。", "麦茶を冷やしておくのが、夏の楽しみだ。"], "work": ["朝が早い仕事なので、夜は早く寝るようにしているんです。", "朝が早い仕事だから、夜は早く寝るようにしてる。"], "family": ["たまに電話をすると、長話になってしまって。", "たまに電話をすると、長話になる。"], "food": ["作るのも好きなんですよ。休みの日は、少し凝ったものを作ったりして。", "作るのも好きだ。休みの日は、少し凝ったものを作ったりする。"], "area": ["駅にも近いし、スーパーも商店通りもあって、暮らしには困りませんね。", "駅にも近いし、スーパーも商店通りもあって、暮らしには困らない。"], "plan": ["商店通りの八百屋さんが、今日は安い日なんです。", "商店通りの八百屋が、今日は安い日なんだ。"], "worry": ["何かあった時のために、水と食べ物だけは少し多めに置いておこうと思っています。", "何かあった時のために、水と食い物だけは少し多めに置いておこうと思う。"], "hobby": ["始めたのは、ほんの数年前なんです。やってみると、意外と奥が深くて。", "始めたのは、ほんの数年前だ。やってみると、意外と奥が深い。"], "pet": ["昔、実家で猫を飼っていて。それ以来、動物を見ると和むんです。", "昔、実家で猫を飼ってた。それ以来、動物を見ると和む。"], "help": ["お気持ちだけで、本当にうれしいです。ご近所にこういう方がいると心強いですね。", "気持ちだけで、本当にうれしい。近所にこういう人がいると心強い。"], "greet": ["今日は、少し肌寒いですね。", "今日は、少し肌寒いな。"], "age": ["若い人と話していると、自分も若返る気がしますよ。", "若い人と話してると、自分も若返る気がする。"], "birthplace": ["田舎は、山と田んぼしかないところです。今でも、たまに帰りたくなりますね。", "田舎は、山と田んぼしかないところだ。今でも、たまに帰りたくなる。"], "personality": ["ただ、一度決めたことは曲げない頑固なところもあるんです。", "ただ、一度決めたことは曲げない頑固なところもある。"], "dream": ["若い頃に行けなかった場所が、たくさんあるんです。", "若い頃に行けなかった場所が、たくさんある。"], "habit": ["一杯飲まないと、一日が始まった気がしなくて。", "一杯飲まないと、一日が始まった気がしない。"], "morning": ["年のせいか、目覚ましより先に起きてしまうんです。", "年のせいか、目覚ましより先に起きてしまう。"], "sleep": ["寝る前にスマホを見ないようにしたら、少しよくなりました。", "寝る前にスマホを見ないようにしたら、少しよくなった。"], "tired": ["このところ、なかなか休めていなくて。今度の休みは、ゆっくりしようと思います。", "このところ、なかなか休めてない。今度の休みは、ゆっくりしようと思う。"], "busy": ["でも、忙しいくらいがちょうどいいんですよ。暇だと、余計なことを考えてしまうので。", "でも、忙しいくらいがちょうどいい。暇だと、余計なことを考えてしまう。"], "day_off": ["何もしない日も、たまには必要ですよね。", "何もしない日も、たまには必要だ。"], "bath": ["熱めのお湯が好きなんです。肩まで浸かると、一日の疲れが取れますね。", "熱めの湯が好きだ。肩まで浸かると、一日の疲れが取れる。"], "smoking": ["やめるのは大変でしたよ。三回は失敗しましたから。", "やめるのは大変だった。三回は失敗した。"], "drinking": ["お酒は好きなんですけど、強くはないんです。", "酒は好きだけど、強くはない。"], "coffee_tea": ["特に、温かい緑茶が好きですね。", "特に、温かい緑茶が好きだ。"], "car": ["昔は乗っていたんですけど、維持費が大変で手放しました。", "昔は乗ってたけど、維持費が大変で手放した。"], "phone": ["新しい機能は、正直よく分からないんです。", "新しい機能は、正直よく分からない。"], "tv": ["昔のドラマの再放送は、つい見てしまいますね。", "昔のドラマの再放送は、つい見てしまう。"], "health": ["健康診断の数字が、少しだけ気になっているんですけどね。", "健康診断の数字が、少しだけ気になってるけどな。"], "exercise": ["歩くと、頭がすっきりするんですよ。", "歩くと、頭がすっきりする。"], "back_pain": ["湿布が手放せなくて。", "湿布が手放せない。"], "stress": ["そういう時は、甘いものを食べて忘れることにしています。", "そういう時は、甘いものを食べて忘れることにしてる。"], "spring": ["桜の季節は、公園がお花見の人でいっぱいになるんですよ。", "桜の季節は、公園が花見の人でいっぱいになる。"], "summer": ["夏祭りだけは、毎年楽しみにしているんです。", "夏祭りだけは、毎年楽しみにしてる。"], "autumn": ["栗ご飯を炊くのが、毎年の楽しみなんです。", "栗ご飯を炊くのが、毎年の楽しみだ。"], "winter": ["鍋が美味しい季節なのは、うれしいですけどね。", "鍋がうまい季節なのは、うれしいけどな。"], "earthquake": ["非常持ち出し袋も、玄関に置いてあります。", "非常持ち出し袋も、玄関に置いてある。"], "festival": ["屋台の焼きそばが、なぜか一番美味しく感じるんですよね。", "屋台の焼きそばが、なぜか一番うまく感じる。"], "new_year": ["おせちは、少しだけ買うようにしています。", "おせちは、少しだけ買うようにしてる。"], "job_hard": ["お客さんに「ありがとう」と言われると、また頑張ろうと思えるんです。", "客に「ありがとう」と言われると、また頑張ろうと思える。"], "job_why": ["最初は、親戚に誘われたのがきっかけでした。", "最初は、親戚に誘われたのがきっかけだった。"], "coworker": ["昼休みに、みんなでお弁当を食べるのが楽しみなんです。", "昼休みに、みんなで弁当を食べるのが楽しみだ。"], "boss": ["昔気質な人で、言い方はきついんですけど、面倒見はいいんですよ。", "昔気質で、言い方はきついけど、面倒見はいい。"], "spouse": ["長く一緒にいると、言わなくても分かることが増えますね。", "長く一緒にいると、言わなくても分かることが増える。"], "children": ["小さい頃は、毎日が大騒ぎでしたよ。", "小さい頃は、毎日が大騒ぎだった。"], "parents": ["最近は、電話で声を聞くのが楽しみになりました。", "最近は、電話で声を聞くのが楽しみになった。"], "grandchildren": ["会うたびに大きくなっていて、驚かされますよ。", "会うたびに大きくなってて、驚かされる。"], "live_alone": ["夜は、ラジオをつけっぱなしにしていることが多いですね。", "夜は、ラジオをつけっぱなしにしてることが多い。"], "house": ["あちこち傷んできましたけど、愛着がありますからね。", "あちこち傷んできたけど、愛着がある。"], "garden": ["今年は、トマトがよく育ったんですよ。", "今年は、トマトがよく育った。"], "neighbors": ["回覧板を回すついでに、つい話し込んでしまうんです。", "回覧板を回すついでに、つい話し込んでしまう。"], "security": ["最近、この辺りで空き巣があったそうですからね。", "最近、この辺で空き巣があったらしいからな。"], "cooking": ["一番得意なのは、煮物ですね。", "一番得意なのは、煮物だ。"], "favorite_food": ["子どもの頃から、ずっと好きなんです。", "子どもの頃から、ずっと好きだ。"], "dinner": ["冷蔵庫の残り物と相談ですけどね。", "冷蔵庫の残り物と相談だけどな。"], "eating_out": ["駅前の定食屋さんが、安くて量が多いんですよ。", "駅前の定食屋は、安くて量が多い。"], "sweets": ["商店通りの和菓子屋さんの大福が、絶品なんです。", "商店通りの和菓子屋の大福が、絶品だ。"], "supermarket": ["夕方になると、お惣菜が安くなるんですよ。", "夕方になると、惣菜が安くなる。"], "prices": ["特に、野菜が高くて。", "特に、野菜が高い。"], "reading": ["最近は、昔読んだ本を読み返しているんです。", "最近は、昔読んだ本を読み返してる。"], "movies": ["昔の白黒映画が好きなんです。", "昔の白黒映画が好きだ。"], "music": ["若い頃に聴いていた歌を聴くと、その頃のことを思い出しますね。", "若い頃に聴いてた歌を聴くと、その頃のことを思い出す。"], "fishing": ["釣れなくても、川を眺めているだけで落ち着くんですよ。", "釣れなくても、川を眺めてるだけで落ち着く。"], "gardening": ["花が咲くと、毎朝見に行くのが楽しみになるんです。", "花が咲くと、毎朝見に行くのが楽しみになる。"], "crafts": ["棚くらいなら、自分で作れますよ。", "棚くらいなら、自分で作れる。"], "dog": ["散歩している犬を見ると、つい目で追ってしまいます。", "散歩してる犬を見ると、つい目で追ってしまう。"], "cat": ["近所の三毛猫が、たまにうちの庭で昼寝をしているんですよ。", "近所の三毛猫が、たまにうちの庭で昼寝をしてる。"], "sports_watch": ["地元のチームを、ずっと応援しているんです。", "地元のチームを、ずっと応援してる。"], "travel": ["次に行くなら、温泉がいいですね。", "次に行くなら、温泉がいい。"], "onsen": ["露天風呂から山が見えるような所に、行ってみたいです。", "露天風呂から山が見えるような所に、行ってみたい。"], "hometown_visit": ["帰ると、母がいつも食べきれないほど料理を作ってくれて。", "帰ると、母がいつも食べきれないほど料理を作ってくれる。"], "school": ["図書室にばかりいるような子でしたよ。", "図書室にばかりいるような子だった。"], "station": ["朝は、通勤の人でかなり混みますね。", "朝は、通勤の人でかなり混む。"], "shops_street": ["八百屋さんも魚屋さんも、おまけしてくれるんですよ。", "八百屋も魚屋も、おまけしてくれる。"], "shrine": ["お祭りの時は、境内に屋台が並ぶんです。", "祭りの時は、境内に屋台が並ぶ。"], "river": ["夕方の土手は、風が気持ちいいですよ。", "夕方の土手は、風が気持ちいい。"], "disease_view": ["知り合いの看護師さんは、病院が少しバタバタしているって言っていましたけど。", "知り合いの看護師は、病院が少しバタバタしてるって言ってたけど。"], "crime": ["夜道は、なるべく明るい道を通るようにしています。", "夜道は、なるべく明るい道を通るようにしてる。"], "sns_rumor": ["SNSだと、変な動画も出回っているみたいですけどね。", "SNSだと、変な動画も出回ってるみたいだけどな。"], "government_help": ["役所からも、何か知らせが来るといいんですけど。", "役所からも、何か知らせが来るといいんだけど。"], "happy": ["何かいいことがあったんですか？", "何かいいことでもあったのか？"], "sad": ["話して楽になることもありますから。", "話して楽になることもある。"], "lonely": ["こうして話しかけてもらえるのは、うれしいものですよ。", "こうして話しかけてもらえるのは、うれしいもんだ。"], "scared": ["怖い時は、明るいことを考えるようにしています。", "怖い時は、明るいことを考えるようにしてる。"], "nostalgic": ["昔は、近所の子どもたちがみんなで遊んでいましたね。", "昔は、近所の子どもたちがみんなで遊んでた。"], "memory_child": ["近所の駄菓子屋さんに、毎日通っていましたよ。", "近所の駄菓子屋に、毎日通ってた。"], "memory_best": ["夕方の海が、きらきらしてきれいだったのを覚えています。", "夕方の海が、きらきらしてきれいだったのを覚えてる。"], "memory_youth": ["夜通し友達と話し込んだりして。今思えば、いい時間でした。", "夜通し友達と話し込んだりした。今思えば、いい時間だった。"], "fav_season": ["紅葉を見に、少し遠出するのが好きなんです。", "紅葉を見に、少し遠出するのが好きだ。"], "good_shop": ["日替わり定食が、五百円なんですよ。", "日替わり定食が、五百円だ。"]}
 +## What a person asks the player, and how they recall the answer: [polite q, plain q, polite recall, plain recall].
 +const ASK := {"hobby": ["ところで、休みの日は何をしてるんですか？", "ところで、休みの日は何してるんだ？", "そういえば、{v}が好きなんでしたよね。最近もやってるんですか？", "そういえば、{v}が好きなんだったな。最近もやってるのか？"], "favorite_food": ["好きな食べ物って、何ですか？", "好きな食べ物は何だ？", "{v}が好きって言ってましたよね。私も今度食べてみようかな。", "{v}が好きって言ってたな。今度食べてみるか。"], "work": ["お仕事は、何をされてるんですか？", "仕事は何をしてるんだ？", "{v}の仕事、大変じゃないですか？", "{v}の仕事、大変じゃないか？"], "area": ["この辺に住んで、長いんですか？", "この辺に住んで長いのか？", "{v}って言ってましたよね。この辺にはもう慣れました？", "{v}って言ってたな。この辺には慣れたか？"], "family": ["ご家族は、一緒に住んでるんですか？", "家族とは一緒に住んでるのか？", "ご家族、お元気ですか？", "家族は元気にしてるか？"], "pet": ["動物は好きですか？", "動物は好きか？", "{v}の話、また聞かせてくださいね。", "{v}の話、また聞かせてくれ。"], "fav_season": ["好きな季節って、ありますか？", "好きな季節はあるか？", "{v}が好きなんでしたよね。もうすぐじゃないですか？", "{v}が好きなんだったな。"], "sleep": ["最近、ちゃんと眠れてます？", "最近、ちゃんと眠れてるか？", "この前、{v}って言ってましたけど、その後どうですか？", "この前、{v}って言ってたけど、その後どうだ？"], "cooking": ["料理はするんですか？", "料理はするのか？", "{v}って言ってましたよね。今度、何か教えてください。", "{v}って言ってたな。今度、何か教えてくれ。"], "travel": ["旅行は好きですか？　どこか行ってみたい所とか。", "旅行は好きか？", "{v}、行けるといいですね。", "{v}、行けるといいな。"], "music": ["音楽は聴きます？", "音楽は聴くか？", "{v}、私も今度聴いてみますね。", "{v}、今度聴いてみる。"], "morning": ["朝は早いほうですか？", "朝は早いほうか？", "朝、{v}なんでしたよね。", "朝は{v}なんだったな。"]}
++## The second, deeper thing they say: [polite, plain].
++const MORE2 := {"ok": ["散歩の途中で、近所の人と立ち話をするのも楽しみなんですよ。", "散歩の途中で、近所の人と立ち話をするのも楽しみだ。"], "news": ["まあ、心配しすぎても仕方ないですけどね。手洗いだけは、しっかりするようにしています。", "まあ、心配しすぎても仕方ないけどな。手洗いだけは、しっかりするようにしてる。"], "news_seen": ["病院で働いている知り合いも、最近は帰りが遅いみたいで。", "病院で働いてる知り合いも、最近は帰りが遅いらしい。"], "work": ["でも、自分の手で何かを仕上げるのは、やっぱり楽しいですよ。", "でも、自分の手で何かを仕上げるのは、やっぱり楽しい。"], "food": ["いつか、ちゃんと料理を習ってみたいと思っているんです。", "いつか、ちゃんと料理を習ってみたいと思ってる。"], "area": ["昔から住んでいる人が多いので、顔見知りも多いんです。", "昔から住んでる人が多いから、顔見知りも多い。"], "hobby": ["同じ趣味の人と話すと、つい時間を忘れてしまいます。", "同じ趣味の人と話すと、つい時間を忘れる。"], "pet": ["いつか、また動物と暮らしたいですね。", "いつか、また動物と暮らしたいな。"], "sleep": ["あとは、寝る前に温かいお茶を飲むようにしています。", "あとは、寝る前に温かい茶を飲むようにしてる。"], "tired": ["一日くらい、何もしない日があってもいいですよね。", "一日くらい、何もしない日があってもいいよな。"], "bath": ["入浴剤を変えるのが、ちょっとした楽しみなんです。", "入浴剤を変えるのが、ちょっとした楽しみだ。"], "coffee_tea": ["急須で淹れると、味が全然違うんですよ。", "急須で淹れると、味が全然違う。"], "exercise": ["歩いていると、季節の変わり目に気づけるのもいいんです。", "歩いてると、季節の変わり目に気づけるのもいい。"], "spring": ["桜が散ったあとの、葉桜の頃も好きなんですけどね。", "桜が散ったあとの、葉桜の頃も好きだけどな。"], "autumn": ["あとは、読書の秋ですね。夜が長いので。", "あとは、読書の秋だな。夜が長いから。"], "winter": ["雪が降ると、子どもの頃を思い出します。", "雪が降ると、子どもの頃を思い出す。"], "cooking": ["母から教わった味なんです。", "母から教わった味だ。"], "favorite_food": ["なかなか、昔食べた味と同じにはならないんですけどね。", "なかなか、昔食べた味と同じにはならないけどな。"], "dinner": ["一人分だけ作るのって、意外と難しいんですよ。", "一人分だけ作るのって、意外と難しい。"], "sweets": ["甘いものを食べると、それだけで少し元気が出ます。", "甘いものを食べると、それだけで少し元気が出る。"], "reading": ["本の中なら、どこにでも行けますからね。", "本の中なら、どこにでも行けるからな。"], "music": ["歌を口ずさむと、気持ちが軽くなるんです。", "歌を口ずさむと、気持ちが軽くなる。"], "fishing": ["釣れた日は、その日の晩ごはんにするんですよ。", "釣れた日は、その日の晩飯にする。"], "gardening": ["手をかけた分だけ応えてくれるのが、うれしいんです。", "手をかけた分だけ応えてくれるのが、うれしい。"], "dog": ["犬って、こっちの気持ちが分かるみたいなところがありますよね。", "犬って、こっちの気持ちが分かるみたいなところがあるよな。"], "cat": ["猫は気まぐれなところがいいんですよ。", "猫は気まぐれなところがいい。"], "travel": ["昔、家族で行った旅行のことを、今でもよく思い出します。", "昔、家族で行った旅行のことを、今でもよく思い出す。"], "onsen": ["湯上がりに飲む牛乳が、また格別なんですよね。", "湯上がりに飲む牛乳が、また格別だ。"], "memory_child": ["あの頃は、毎日が冒険でした。", "あの頃は、毎日が冒険だった。"], "memory_best": ["また、ああいう時間を過ごせたらいいんですけどね。", "また、ああいう時間を過ごせたらいいけどな。"], "neighbors": ["何かあった時に頼れるのは、やっぱりご近所さんですから。", "何かあった時に頼れるのは、やっぱり近所の人だ。"], "garden": ["採れたてのトマトは、本当に甘いんですよ。", "採れたてのトマトは、本当に甘い。"], "house": ["柱に、子どもの背丈を刻んだ跡が残っているんです。", "柱に、子どもの背丈を刻んだ跡が残ってる。"], "family": ["やっぱり、家族の声を聞くと安心しますね。", "やっぱり、家族の声を聞くと安心する。"], "worry": ["何もなければ、それが一番なんですけどね。", "何もなければ、それが一番なんだけどな。"], "station": ["駅前も、昔に比べるとずいぶん変わりました。", "駅前も、昔に比べるとずいぶん変わった。"], "shops_street": ["昔ながらの店が残っているのは、うれしいことですよね。", "昔ながらの店が残ってるのは、うれしいことだ。"], "disease_view": ["何もなかったら、笑い話で済むんですけどね。", "何もなかったら、笑い話で済むんだけどな。"], "health": ["元気なうちに、やりたいことはやっておかないと。", "元気なうちに、やりたいことはやっておかないとな。"], "dream": ["一度きりの人生ですからね。", "一度きりの人生だからな。"]}
++## Lines for a situation (Valve-style rules: all conditions must hold, the most specific wins): [topic, conditions, polite, plain].
++const COND := [["ok", ["weather=rain"], "雨続きで、少し気が滅入りますね。でも、元気ですよ。", "雨続きで、少し気が滅入る。でも、元気だ。"], ["ok", ["time=morning"], "朝はまだ少しぼんやりしてますけど、元気ですよ。", "朝はまだ少しぼんやりしてるけど、元気だ。"], ["ok", ["time=evening"], "一日終わって、ちょっと疲れました。でも、元気ですよ。", "一日終わって、ちょっと疲れた。でも、元気だ。"], ["ok", ["society=alert"], "体は元気なんですけど、ニュースばかり見てしまって落ち着かないんです。", "体は元気だけど、ニュースばかり見てしまって落ち着かない。"], ["ok", ["trust>=50"], "あなたと話すと、なんだか元気が出ますよ。", "あんたと話すと、なんだか元気が出る。"], ["ok", ["band=old"], "膝が少し痛むくらいで、まあ元気なもんです。", "膝が少し痛むくらいで、まあ元気なもんだ。"], ["ok", ["band=young"], "元気です！　昨日ちょっと夜更かししちゃいましたけど。", "元気だ。昨日ちょっと夜更かししたけど。"], ["ok", ["kids=small"], "子どもに振り回されて、毎日へとへとですよ。でも、元気です。", "子どもに振り回されて、毎日へとへとだ。でも、元気だ。"], ["sleep", ["time=morning"], "今朝は、なかなか起きられなくて。", "今朝は、なかなか起きられなかった。"], ["sleep", ["society=alert"], "正直、ニュースが気になって、あまり眠れていません。", "正直、ニュースが気になって、あまり眠れてない。"], ["sleep", ["kids=small"], "子どもに夜中に起こされるので、寝不足気味なんです。", "子どもに夜中に起こされるから、寝不足気味だ。"], ["sleep", ["weather=rain"], "雨の音を聞きながらだと、よく眠れるんですよ。", "雨の音を聞きながらだと、よく眠れる。"], ["tired", ["time=evening"], "ええ、今日は一日長かったです。", "ああ、今日は一日長かった。"], ["tired", ["family=共働きの夫婦"], "共働きなので、平日はどうしても疲れが溜まりますね。", "共働きだから、平日はどうしても疲れが溜まる。"], ["dinner", ["weather=rain"], "雨だし、今夜は温かいものにしようかと。", "雨だし、今夜は温かいものにしようかと思ってる。"], ["dinner", ["season=winter"], "寒いので、今夜は鍋にしようかと思っています。", "寒いから、今夜は鍋にしようかと思ってる。"], ["dinner", ["season=summer"], "暑いので、今夜はそうめんで済ませようかと。", "暑いから、今夜はそうめんで済ませようかと思ってる。"], ["dinner", ["family=単身の会社員"], "一人なので、コンビニで何か買って済ませちゃいます。", "一人だから、コンビニで何か買って済ませる。"], ["dinner", ["kids=small"], "子どもたちのリクエストで、今夜はカレーです。", "子どもたちのリクエストで、今夜はカレーだ。"], ["dinner", ["family=学生の一人暮らし"], "自炊しようと思ってるんですけど、結局カップ麺かもしれません。", "自炊しようと思ってるけど、結局カップ麺かもしれない。"], ["plan", ["weather=rain"], "雨なので、今日は家でおとなしくしています。", "雨だから、今日は家でおとなしくしてる。"], ["plan", ["time=evening"], "今日はもう、家でゆっくりします。", "今日はもう、家でゆっくりする。"], ["plan", ["time=morning", "weather!=rain"], "これから、ちょっと買い物に行こうかと。", "これから、ちょっと買い物に行こうかと思ってる。"], ["plan", ["kids=small"], "子どもの迎えに行かないといけないんです。", "子どもの迎えに行かないといけない。"], ["plan", ["band=old"], "病院に、薬をもらいに行く日なんです。", "病院に、薬をもらいに行く日だ。"], ["plan", ["band=young", "weather!=rain"], "友達とちょっと出かける約束があって。", "友達とちょっと出かける約束がある。"], ["plan", ["society=alert", "weather!=rain"], "ニュースを見て、念のため水を買い足しに行こうかと。", "ニュースを見て、念のため水を買い足しに行こうと思ってる。"], ["news", ["society=alert"], "テレビは一日中その話ばかりですね。正直、少し怖くなってきました。", "テレビは一日中その話ばかりだ。正直、少し怖くなってきた。"], ["news", ["family=子どものいる家族"], "子どもがいるので、学校が休みにならないか心配で。", "子どもがいるから、学校が休みにならないか心配だ。"], ["news", ["band=old"], "年寄りは重くなりやすいって言いますからね。気をつけないと。", "年寄りは重くなりやすいって言うからな。気をつけないと。"], ["news_seen", ["society=alert"], "見ました。テレビは一日中その話ですね。正直、怖くなってきました。", "見た。テレビは一日中その話だ。正直、怖くなってきた。"], ["news_seen", ["family=子どものいる家族"], "見ました。子どもがいるので、どうしても気になってしまって。", "見た。子どもがいるから、どうしても気になる。"], ["worry", ["society=alert"], "ええ、なんだか日に日に悪くなっている気がして。", "ああ、なんだか日に日に悪くなってる気がする。"], ["worry", ["family=一人暮らしの高齢者"], "一人なので、何かあった時が一番心配なんです。", "一人だから、何かあった時が一番心配だ。"], ["worry", ["family=子どものいる家族"], "子どものことを考えると、どうしても心配になりますね。", "子どものことを考えると、どうしても心配になる。"], ["worry", ["trust>=50"], "でも、あなたが近くにいてくれると心強いですよ。", "でも、あんたが近くにいると心強い。"], ["cold", ["weather=rain"], "雨だと、余計に冷えますね。", "雨だと、余計に冷えるな。"], ["cold", ["time=morning"], "朝は特に冷えますね。布団から出るのがつらくて。", "朝は特に冷える。布団から出るのがつらい。"], ["cold", ["band=old"], "寒いと、膝にこたえますよ。", "寒いと、膝にこたえる。"], ["hot", ["time=day"], "昼間は特に暑いですね。外に出るのが嫌になります。", "昼間は特に暑い。外に出るのが嫌になる。"], ["area", ["band=old"], "この町には、もう長いこと住んでいますよ。昔はもっと畑が多かったんです。", "この町には、もう長いこと住んでる。昔はもっと畑が多かった。"], ["area", ["family=学生の一人暮らし"], "学校に通うのに便利なので、ここにしたんです。まだ一年目ですけど。", "学校に通うのに便利だから、ここにした。まだ一年目だけど。"], ["area", ["family=子どものいる家族"], "子どもを育てるのに、ちょうどいい町だと思いますよ。公園も近いですし。", "子どもを育てるのに、ちょうどいい町だと思う。公園も近いし。"], ["bath", ["season=winter"], "寒い日は、お風呂が一番の楽しみです。", "寒い日は、風呂が一番の楽しみだ。"], ["bath", ["kids=small"], "子どもと入ると、ゆっくりなんてできませんけどね。", "子どもと入ると、ゆっくりなんてできないけどな。"], ["morning", ["band=old"], "年のせいか、五時には目が覚めてしまうんです。", "年のせいか、五時には目が覚めてしまう。"], ["morning", ["band=young"], "朝は本当に苦手で……。ぎりぎりまで寝てます。", "朝は本当に苦手で、ぎりぎりまで寝てる。"], ["weather", ["weather=rain"], "よく降りますね。洗濯物が乾かなくて困ります。", "よく降るな。洗濯物が乾かなくて困る。"], ["weather", ["weather=clear"], "いい天気ですね。こういう日は散歩したくなります。", "いい天気だな。こういう日は散歩したくなる。"], ["weather", ["weather=clear", "time=morning"], "気持ちのいい朝ですね。洗濯日和です。", "気持ちのいい朝だな。洗濯日和だ。"], ["weather", ["weather=cloudy", "time=evening"], "曇ってると、日が暮れるのが早く感じますね。", "曇ってると、日が暮れるのが早く感じる。"], ["weather", ["weather=snow"], "雪ですね。足元、気をつけてくださいね。", "雪だな。足元、気をつけろよ。"], ["greet", ["trust>=50"], "あ、どうも。今日も会えましたね。", "お、今日も会ったな。"], ["help", ["trust>=50"], "ありがとうございます。あなたにそう言ってもらえると、本当に心強いです。", "ありがとう。あんたにそう言ってもらえると、本当に心強い。"], ["help", ["family=一人暮らしの高齢者"], "ありがとうございます。一人なので、そう言ってもらえると助かります。", "ありがとう。一人だから、そう言ってもらえると助かる。"], ["favorite_food", ["season=winter"], "寒い時期は、やっぱり{like}が一番ですね。", "寒い時期は、やっぱり{like}が一番だ。"], ["stress", ["family=共働きの夫婦"], "共働きだと、どうしても時間に追われますね。", "共働きだと、どうしても時間に追われる。"], ["lonely", ["family=一人暮らしの高齢者"], "一人だと、話し相手がいなくて。こうして話せるのはうれしいです。", "一人だと、話し相手がいない。こうして話せるのはうれしい。"], ["lonely", ["family=単身の会社員"], "一人暮らしなので、たまに誰かと話したくなりますね。", "一人暮らしだから、たまに誰かと話したくなる。"]]
 diff --git a/scripts/talk_topics.gd.uid b/scripts/talk_topics.gd.uid
 new file mode 100644
 index 0000000..8173654
@@ -126952,12 +127153,81 @@ index 0000000..efff556
 +++ b/tests/test_talk_ledger149_40.gd.uid
 @@ -0,0 +1 @@
 +uid://cgx7bwvsxwybd
+diff --git a/tests/test_talk_persona149_40.gd b/tests/test_talk_persona149_40.gd
+new file mode 100644
+index 0000000..99419e8
+--- /dev/null
++++ b/tests/test_talk_persona149_40.gd
+@@ -0,0 +1,56 @@
++extends SceneTree
++## v149.40: people answer from their own life (family, work, habits,
++## character, age) and with the line that fits the moment best.
++const Main = preload("res://main.tscn")
++const S = preload("res://scripts/survivors.gd")
++const NT = preload("res://scripts/neighbor_talk.gd")
++var fails: Array = []
++func check(ok: bool, what: String) -> void:
++	if not ok:
++		fails.append(what)
++func _initialize() -> void:
++	call_deferred("run")
++func run() -> void:
++	var g = Main.instantiate()
++	root.add_child(g)
++	for i in 3: await process_frame
++	g._start_new_game(g.world.DEFAULT_PROFILE.duplicate(true))
++	g._finish_intro()
++	var w = g.world
++	var people: Dictionary = S.ensure(w).people
++	var id := ""
++	for k in people:
++		if bool(people[k].get("neighbor", false)):
++			id = k
++	var p: Dictionary = people[id]
++	p.voice = "calm"; p.small_voice = "calm"; p.gender = "女性"; p.trust = 40
++	p.persona_cache = {"family": "子どものいる家族", "age": 35, "trait": "心配性", "job_said": "看護師", "habit": "休みの日は釣りに出かける", "others": [{"age": 37}, {"age": 4}, {"age": 7}]}
++	var fam := S.converse(w, id, "ご家族は？")
++	check(fam.contains("二人") and fam.contains("4歳") and fam.contains("下の子"), "family from the roster: " + fam)
++	var job := S.converse(w, id, "お仕事は何を？")
++	check(job.contains("看護師"), "work from the roster: " + job)
++	var hob := S.converse(w, id, "休みの日は何してます？")
++	check(hob.contains("釣り"), "habit from the roster: " + hob)
++	var tr := S.converse(w, id, "どんな性格なんですか？")
++	check(tr.contains("心配性"), "character from the roster: " + tr)
++	var age := S.converse(w, id, "何歳なんですか？")
++	check(age.contains("35"), "a young person says their age: " + age)
++	# One child, a teenager: no "下の子", no school run.
++	p.persona_cache = {"family": "子どものいる家族", "age": 50, "others": [{"age": 17}]}
++	p.topic_seen = {}
++	var one := S.converse(w, id, "ご家族は？")
++	check(not one.contains("下の子") and one.contains("一人") and one.contains("17"), "one teenager: " + one)
++	var plan := S.converse(w, id, "今日はどこか行くんですか？")
++	check(not plan.contains("迎え"), "no school run for a teenager: " + plan)
++	# The moment: rain.
++	w.s.weather = "rain"
++	p.persona_cache = {"family": "単身の会社員", "age": 40, "others": []}
++	p.topic_seen = {}
++	var wet := S.converse(w, id, "今日はどこか行くんですか？")
++	check(wet.contains("雨"), "a rainy day: " + wet)
++	var dinner := S.converse(w, id, "晩ごはん何にします？")
++	check(dinner.contains("雨") or dinner.contains("一人"), "the most fitting dinner line: " + dinner)
++	for x in fails:
++		print("FAIL ", x)
++	print("talk persona: %d failures" % fails.size())
++	quit(1 if fails.size() > 0 else 0)
+diff --git a/tests/test_talk_persona149_40.gd.uid b/tests/test_talk_persona149_40.gd.uid
+new file mode 100644
+index 0000000..6154613
+--- /dev/null
++++ b/tests/test_talk_persona149_40.gd.uid
+@@ -0,0 +1 @@
++uid://b3hohktbacw6g
 diff --git a/tests/test_talk_rally149_40.gd b/tests/test_talk_rally149_40.gd
 new file mode 100644
-index 0000000..77d9cfa
+index 0000000..6d06d2c
 --- /dev/null
 +++ b/tests/test_talk_rally149_40.gd
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,78 @@
 +extends SceneTree
 +## v149.40: a conversation goes on: "へえ" brings more, "なんで？" a reason,
 +## "私も" a shared feeling, an answer to their question is heard, the same
@@ -126990,7 +127260,10 @@ index 0000000..77d9cfa
 +	var b := S.converse(w, id, "へえ")
 +	check(not b.is_empty() and b != a and not b.contains("そんなところ"), "へえ brings more: " + b)
 +	var c := S.converse(w, id, "なんで？")
-+	check(c.contains("なんとなく"), "なんで？ with nothing more: " + c)
++	# A second, deeper thing (v149.40), then nothing more.
++	check(not c.is_empty() and c != b, "なんで？ goes deeper: " + c)
++	var c2 := S.converse(w, id, "なんで？")
++	check(c2.contains("なんとなく"), "then nothing more: " + c2)
 +	var d := S.converse(w, id, "好きな食べ物は？")
 +	var e := S.converse(w, id, "私もです")
 +	check(e.contains("気が合う") or e.contains("一緒"), "私も: " + e)
@@ -127003,7 +127276,7 @@ index 0000000..77d9cfa
 +	var i := S.converse(w, id, "釣りです")
 +	check(i.contains("そう") and not i.contains("糸"), "an answer is heard, not taken as a question: " + i)
 +	var j := S.converse(w, id, "%sさんは、この辺は長いんですか？" % str(p.name))
-+	check(j.contains("年"), "a name is not a topic: " + j)
++	check(not j.contains("川") and (j.contains("年") or j.contains("町") or j.contains("この辺")), "a name is not a topic: " + j)
 +	var k2 := S.converse(w, id, "本当に？")
 +	check(not k2.contains("本は"), "本当に is not about books: " + k2)
 +	# Kinds of things said.
@@ -128172,10 +128445,10 @@ index 0000000..424e03c
 +print("items", len(S.ITEMS), "icons to make", len(todo))
 diff --git a/tools/build_talk.py b/tools/build_talk.py
 new file mode 100644
-index 0000000..1d88da8
+index 0000000..982f294
 --- /dev/null
 +++ b/tools/build_talk.py
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,70 @@
 +"""Builds scripts/talk_topics.gd from tools/talk_topics_*.tsv.
 +Row: id, category, keywords (、), polite line, plain line, [crisis polite, crisis plain]."""
 +import glob, os, json
@@ -128227,6 +128500,22 @@ index 0000000..1d88da8
 +    ask[f[0]] = f[1:]
 +out.append("## What a person asks the player, and how they recall the answer: [polite q, plain q, polite recall, plain recall].")
 +out.append("const ASK := " + json.dumps(ask, ensure_ascii=False))
++def rows3(name, n):
++    got = []
++    for line in open(os.path.join(root, "tools", name), encoding="utf-8"):
++        line = line.rstrip("\n")
++        if not line.strip() or line.startswith("#"):
++            continue
++        f = line.split("\t")
++        assert len(f) == n, (name, line)
++        got.append(f)
++    return got
++more2 = {f[0]: [f[1], f[2]] for f in rows3("talk_more2.tsv", 3)}
++cond = [[f[0], [c for c in f[1].split(",") if c], f[2], f[3]] for f in rows3("talk_cond.tsv", 4)]
++out.append("## The second, deeper thing they say: [polite, plain].")
++out.append("const MORE2 := " + json.dumps(more2, ensure_ascii=False))
++out.append("## Lines for a situation (Valve-style rules: all conditions must hold, the most specific wins): [topic, conditions, polite, plain].")
++out.append("const COND := " + json.dumps(cond, ensure_ascii=False))
 +out.append("")
 +open(os.path.join(root, "scripts", "talk_topics.gd"), "w", encoding="utf-8").write("\n".join(out))
 +print("topics", len(rows), "categories", len(cats))
@@ -128770,6 +129059,72 @@ index 0000000..bf9c520
 +travel	旅行は好きですか？　どこか行ってみたい所とか。	旅行は好きか？	{v}、行けるといいですね。	{v}、行けるといいな。
 +music	音楽は聴きます？	音楽は聴くか？	{v}、私も今度聴いてみますね。	{v}、今度聴いてみる。
 +morning	朝は早いほうですか？	朝は早いほうか？	朝、{v}なんでしたよね。	朝は{v}なんだったな。
+diff --git a/tools/talk_cond.tsv b/tools/talk_cond.tsv
+new file mode 100644
+index 0000000..0639283
+--- /dev/null
++++ b/tools/talk_cond.tsv
+@@ -0,0 +1,60 @@
++# topic	conditions (all must hold; more = more specific)	polite	plain
++ok	weather=rain	雨続きで、少し気が滅入りますね。でも、元気ですよ。	雨続きで、少し気が滅入る。でも、元気だ。
++ok	time=morning	朝はまだ少しぼんやりしてますけど、元気ですよ。	朝はまだ少しぼんやりしてるけど、元気だ。
++ok	time=evening	一日終わって、ちょっと疲れました。でも、元気ですよ。	一日終わって、ちょっと疲れた。でも、元気だ。
++ok	society=alert	体は元気なんですけど、ニュースばかり見てしまって落ち着かないんです。	体は元気だけど、ニュースばかり見てしまって落ち着かない。
++ok	trust>=50	あなたと話すと、なんだか元気が出ますよ。	あんたと話すと、なんだか元気が出る。
++ok	band=old	膝が少し痛むくらいで、まあ元気なもんです。	膝が少し痛むくらいで、まあ元気なもんだ。
++ok	band=young	元気です！　昨日ちょっと夜更かししちゃいましたけど。	元気だ。昨日ちょっと夜更かししたけど。
++ok	kids=small	子どもに振り回されて、毎日へとへとですよ。でも、元気です。	子どもに振り回されて、毎日へとへとだ。でも、元気だ。
++sleep	time=morning	今朝は、なかなか起きられなくて。	今朝は、なかなか起きられなかった。
++sleep	society=alert	正直、ニュースが気になって、あまり眠れていません。	正直、ニュースが気になって、あまり眠れてない。
++sleep	kids=small	子どもに夜中に起こされるので、寝不足気味なんです。	子どもに夜中に起こされるから、寝不足気味だ。
++sleep	weather=rain	雨の音を聞きながらだと、よく眠れるんですよ。	雨の音を聞きながらだと、よく眠れる。
++tired	time=evening	ええ、今日は一日長かったです。	ああ、今日は一日長かった。
++tired	family=共働きの夫婦	共働きなので、平日はどうしても疲れが溜まりますね。	共働きだから、平日はどうしても疲れが溜まる。
++dinner	weather=rain	雨だし、今夜は温かいものにしようかと。	雨だし、今夜は温かいものにしようかと思ってる。
++dinner	season=winter	寒いので、今夜は鍋にしようかと思っています。	寒いから、今夜は鍋にしようかと思ってる。
++dinner	season=summer	暑いので、今夜はそうめんで済ませようかと。	暑いから、今夜はそうめんで済ませようかと思ってる。
++dinner	family=単身の会社員	一人なので、コンビニで何か買って済ませちゃいます。	一人だから、コンビニで何か買って済ませる。
++dinner	kids=small	子どもたちのリクエストで、今夜はカレーです。	子どもたちのリクエストで、今夜はカレーだ。
++dinner	family=学生の一人暮らし	自炊しようと思ってるんですけど、結局カップ麺かもしれません。	自炊しようと思ってるけど、結局カップ麺かもしれない。
++plan	weather=rain	雨なので、今日は家でおとなしくしています。	雨だから、今日は家でおとなしくしてる。
++plan	time=evening	今日はもう、家でゆっくりします。	今日はもう、家でゆっくりする。
++plan	time=morning,weather!=rain	これから、ちょっと買い物に行こうかと。	これから、ちょっと買い物に行こうかと思ってる。
++plan	kids=small	子どもの迎えに行かないといけないんです。	子どもの迎えに行かないといけない。
++plan	band=old	病院に、薬をもらいに行く日なんです。	病院に、薬をもらいに行く日だ。
++plan	band=young,weather!=rain	友達とちょっと出かける約束があって。	友達とちょっと出かける約束がある。
++plan	society=alert,weather!=rain	ニュースを見て、念のため水を買い足しに行こうかと。	ニュースを見て、念のため水を買い足しに行こうと思ってる。
++news	society=alert	テレビは一日中その話ばかりですね。正直、少し怖くなってきました。	テレビは一日中その話ばかりだ。正直、少し怖くなってきた。
++news	family=子どものいる家族	子どもがいるので、学校が休みにならないか心配で。	子どもがいるから、学校が休みにならないか心配だ。
++news	band=old	年寄りは重くなりやすいって言いますからね。気をつけないと。	年寄りは重くなりやすいって言うからな。気をつけないと。
++news_seen	society=alert	見ました。テレビは一日中その話ですね。正直、怖くなってきました。	見た。テレビは一日中その話だ。正直、怖くなってきた。
++news_seen	family=子どものいる家族	見ました。子どもがいるので、どうしても気になってしまって。	見た。子どもがいるから、どうしても気になる。
++worry	society=alert	ええ、なんだか日に日に悪くなっている気がして。	ああ、なんだか日に日に悪くなってる気がする。
++worry	family=一人暮らしの高齢者	一人なので、何かあった時が一番心配なんです。	一人だから、何かあった時が一番心配だ。
++worry	family=子どものいる家族	子どものことを考えると、どうしても心配になりますね。	子どものことを考えると、どうしても心配になる。
++worry	trust>=50	でも、あなたが近くにいてくれると心強いですよ。	でも、あんたが近くにいると心強い。
++cold	weather=rain	雨だと、余計に冷えますね。	雨だと、余計に冷えるな。
++cold	time=morning	朝は特に冷えますね。布団から出るのがつらくて。	朝は特に冷える。布団から出るのがつらい。
++cold	band=old	寒いと、膝にこたえますよ。	寒いと、膝にこたえる。
++hot	time=day	昼間は特に暑いですね。外に出るのが嫌になります。	昼間は特に暑い。外に出るのが嫌になる。
++area	band=old	この町には、もう長いこと住んでいますよ。昔はもっと畑が多かったんです。	この町には、もう長いこと住んでる。昔はもっと畑が多かった。
++area	family=学生の一人暮らし	学校に通うのに便利なので、ここにしたんです。まだ一年目ですけど。	学校に通うのに便利だから、ここにした。まだ一年目だけど。
++area	family=子どものいる家族	子どもを育てるのに、ちょうどいい町だと思いますよ。公園も近いですし。	子どもを育てるのに、ちょうどいい町だと思う。公園も近いし。
++bath	season=winter	寒い日は、お風呂が一番の楽しみです。	寒い日は、風呂が一番の楽しみだ。
++bath	kids=small	子どもと入ると、ゆっくりなんてできませんけどね。	子どもと入ると、ゆっくりなんてできないけどな。
++morning	band=old	年のせいか、五時には目が覚めてしまうんです。	年のせいか、五時には目が覚めてしまう。
++morning	band=young	朝は本当に苦手で……。ぎりぎりまで寝てます。	朝は本当に苦手で、ぎりぎりまで寝てる。
++weather	weather=rain	よく降りますね。洗濯物が乾かなくて困ります。	よく降るな。洗濯物が乾かなくて困る。
++weather	weather=clear	いい天気ですね。こういう日は散歩したくなります。	いい天気だな。こういう日は散歩したくなる。
++weather	weather=clear,time=morning	気持ちのいい朝ですね。洗濯日和です。	気持ちのいい朝だな。洗濯日和だ。
++weather	weather=cloudy,time=evening	曇ってると、日が暮れるのが早く感じますね。	曇ってると、日が暮れるのが早く感じる。
++weather	weather=snow	雪ですね。足元、気をつけてくださいね。	雪だな。足元、気をつけろよ。
++greet	trust>=50	あ、どうも。今日も会えましたね。	お、今日も会ったな。
++help	trust>=50	ありがとうございます。あなたにそう言ってもらえると、本当に心強いです。	ありがとう。あんたにそう言ってもらえると、本当に心強い。
++help	family=一人暮らしの高齢者	ありがとうございます。一人なので、そう言ってもらえると助かります。	ありがとう。一人だから、そう言ってもらえると助かる。
++favorite_food	season=winter	寒い時期は、やっぱり{like}が一番ですね。	寒い時期は、やっぱり{like}が一番だ。
++stress	family=共働きの夫婦	共働きだと、どうしても時間に追われますね。	共働きだと、どうしても時間に追われる。
++lonely	family=一人暮らしの高齢者	一人だと、話し相手がいなくて。こうして話せるのはうれしいです。	一人だと、話し相手がいない。こうして話せるのはうれしい。
++lonely	family=単身の会社員	一人暮らしなので、たまに誰かと話したくなりますね。	一人暮らしだから、たまに誰かと話したくなる。
 diff --git a/tools/talk_more.tsv b/tools/talk_more.tsv
 new file mode 100644
 index 0000000..3c16681
@@ -128872,6 +129227,53 @@ index 0000000..3c16681
 +memory_youth	夜通し友達と話し込んだりして。今思えば、いい時間でした。	夜通し友達と話し込んだりした。今思えば、いい時間だった。
 +fav_season	紅葉を見に、少し遠出するのが好きなんです。	紅葉を見に、少し遠出するのが好きだ。
 +good_shop	日替わり定食が、五百円なんですよ。	日替わり定食が、五百円だ。
+diff --git a/tools/talk_more2.tsv b/tools/talk_more2.tsv
+new file mode 100644
+index 0000000..de198b7
+--- /dev/null
++++ b/tools/talk_more2.tsv
+@@ -0,0 +1,41 @@
++# id	polite (二段目の話)	plain
++ok	散歩の途中で、近所の人と立ち話をするのも楽しみなんですよ。	散歩の途中で、近所の人と立ち話をするのも楽しみだ。
++news	まあ、心配しすぎても仕方ないですけどね。手洗いだけは、しっかりするようにしています。	まあ、心配しすぎても仕方ないけどな。手洗いだけは、しっかりするようにしてる。
++news_seen	病院で働いている知り合いも、最近は帰りが遅いみたいで。	病院で働いてる知り合いも、最近は帰りが遅いらしい。
++work	でも、自分の手で何かを仕上げるのは、やっぱり楽しいですよ。	でも、自分の手で何かを仕上げるのは、やっぱり楽しい。
++food	いつか、ちゃんと料理を習ってみたいと思っているんです。	いつか、ちゃんと料理を習ってみたいと思ってる。
++area	昔から住んでいる人が多いので、顔見知りも多いんです。	昔から住んでる人が多いから、顔見知りも多い。
++hobby	同じ趣味の人と話すと、つい時間を忘れてしまいます。	同じ趣味の人と話すと、つい時間を忘れる。
++pet	いつか、また動物と暮らしたいですね。	いつか、また動物と暮らしたいな。
++sleep	あとは、寝る前に温かいお茶を飲むようにしています。	あとは、寝る前に温かい茶を飲むようにしてる。
++tired	一日くらい、何もしない日があってもいいですよね。	一日くらい、何もしない日があってもいいよな。
++bath	入浴剤を変えるのが、ちょっとした楽しみなんです。	入浴剤を変えるのが、ちょっとした楽しみだ。
++coffee_tea	急須で淹れると、味が全然違うんですよ。	急須で淹れると、味が全然違う。
++exercise	歩いていると、季節の変わり目に気づけるのもいいんです。	歩いてると、季節の変わり目に気づけるのもいい。
++spring	桜が散ったあとの、葉桜の頃も好きなんですけどね。	桜が散ったあとの、葉桜の頃も好きだけどな。
++autumn	あとは、読書の秋ですね。夜が長いので。	あとは、読書の秋だな。夜が長いから。
++winter	雪が降ると、子どもの頃を思い出します。	雪が降ると、子どもの頃を思い出す。
++cooking	母から教わった味なんです。	母から教わった味だ。
++favorite_food	なかなか、昔食べた味と同じにはならないんですけどね。	なかなか、昔食べた味と同じにはならないけどな。
++dinner	一人分だけ作るのって、意外と難しいんですよ。	一人分だけ作るのって、意外と難しい。
++sweets	甘いものを食べると、それだけで少し元気が出ます。	甘いものを食べると、それだけで少し元気が出る。
++reading	本の中なら、どこにでも行けますからね。	本の中なら、どこにでも行けるからな。
++music	歌を口ずさむと、気持ちが軽くなるんです。	歌を口ずさむと、気持ちが軽くなる。
++fishing	釣れた日は、その日の晩ごはんにするんですよ。	釣れた日は、その日の晩飯にする。
++gardening	手をかけた分だけ応えてくれるのが、うれしいんです。	手をかけた分だけ応えてくれるのが、うれしい。
++dog	犬って、こっちの気持ちが分かるみたいなところがありますよね。	犬って、こっちの気持ちが分かるみたいなところがあるよな。
++cat	猫は気まぐれなところがいいんですよ。	猫は気まぐれなところがいい。
++travel	昔、家族で行った旅行のことを、今でもよく思い出します。	昔、家族で行った旅行のことを、今でもよく思い出す。
++onsen	湯上がりに飲む牛乳が、また格別なんですよね。	湯上がりに飲む牛乳が、また格別だ。
++memory_child	あの頃は、毎日が冒険でした。	あの頃は、毎日が冒険だった。
++memory_best	また、ああいう時間を過ごせたらいいんですけどね。	また、ああいう時間を過ごせたらいいけどな。
++neighbors	何かあった時に頼れるのは、やっぱりご近所さんですから。	何かあった時に頼れるのは、やっぱり近所の人だ。
++garden	採れたてのトマトは、本当に甘いんですよ。	採れたてのトマトは、本当に甘い。
++house	柱に、子どもの背丈を刻んだ跡が残っているんです。	柱に、子どもの背丈を刻んだ跡が残ってる。
++family	やっぱり、家族の声を聞くと安心しますね。	やっぱり、家族の声を聞くと安心する。
++worry	何もなければ、それが一番なんですけどね。	何もなければ、それが一番なんだけどな。
++station	駅前も、昔に比べるとずいぶん変わりました。	駅前も、昔に比べるとずいぶん変わった。
++shops_street	昔ながらの店が残っているのは、うれしいことですよね。	昔ながらの店が残ってるのは、うれしいことだ。
++disease_view	何もなかったら、笑い話で済むんですけどね。	何もなかったら、笑い話で済むんだけどな。
++health	元気なうちに、やりたいことはやっておかないと。	元気なうちに、やりたいことはやっておかないとな。
++dream	一度きりの人生ですからね。	一度きりの人生だからな。
 diff --git a/tools/talk_topics_1.tsv b/tools/talk_topics_1.tsv
 new file mode 100644
 index 0000000..a428fb9
