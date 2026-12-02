@@ -104465,6 +104465,47 @@ index 0000000..955d844
 +++ b/qa/talk_rally.gd.uid
 @@ -0,0 +1 @@
 +uid://q2r0fmtlpf4v
+diff --git a/qa/talk_stage_demo.gd b/qa/talk_stage_demo.gd
+new file mode 100644
+index 0000000..f4b182d
+--- /dev/null
++++ b/qa/talk_stage_demo.gd
+@@ -0,0 +1,28 @@
++extends SceneTree
++const Main = preload("res://main.tscn")
++const S = preload("res://scripts/survivors.gd")
++func _initialize() -> void:
++	call_deferred("run")
++func run() -> void:
++	var g = Main.instantiate()
++	root.add_child(g)
++	for i in 3: await process_frame
++	g._start_new_game(g.world.DEFAULT_PROFILE.duplicate(true))
++	g._finish_intro()
++	var w = g.world
++	var people: Dictionary = S.ensure(w).people
++	var id := ""
++	for k in people:
++		if bool(people[k].get("neighbor", false)):
++			id = k
++	var p: Dictionary = people[id]
++	p.voice = "calm"; p.small_voice = "calm"; p.gender = "女性"
++	for t in [5, 25, 45, 65, 85]:
++		for k in ["topic_seen", "more_told", "last_topic", "pending_q", "said", "asked", "confided", "player_facts", "aff_today", "aff_day", "cond_used"]:
++			p.erase(k)
++		p.trust = t
++		print("=== 好感度%d（%s）" % [t, load("res://scripts/affinity.gd").stage(t)])
++		for line in ["こんにちは", "お仕事は何を？", "へえ", "好きな食べ物は？", "それで？"]:
++			print("  %s → %s" % [line, S.converse(w, id, line)])
++		p.trust = t
++	quit()
+diff --git a/qa/talk_stage_demo.gd.uid b/qa/talk_stage_demo.gd.uid
+new file mode 100644
+index 0000000..34b9d1b
+--- /dev/null
++++ b/qa/talk_stage_demo.gd.uid
+@@ -0,0 +1 @@
++uid://dl7t8nqpd5mxb
 diff --git a/qa/title_shot.gd b/qa/title_shot.gd
 new file mode 100644
 index 0000000..1651b6d
@@ -104796,6 +104837,83 @@ index 2c13ef6..efff571 100644
  		cmd=str(synonyms.get(cmd,cmd))
  		var canonical:String=game._canonical_command(cmd)
  		if not canonical.is_empty() and canonical!="invalid_order":cmd=canonical
+diff --git a/scripts/affinity.gd b/scripts/affinity.gd
+new file mode 100644
+index 0000000..41c2e8e
+--- /dev/null
++++ b/scripts/affinity.gd
+@@ -0,0 +1,64 @@
++extends RefCounted
++## v149.40: how close a person feels to the player (好感度 = the person's
++## trust, 0-100), and how that changes the way they talk.
++##
++## Stages: 他人 (<15) → 顔見知り (15-34) → 知り合い (35-54) → 親しい (55-74) → 親友 (75+).
++## Talk raises it a little (at most CHAT_CAP a day, so it cannot be ground
++## out in one sitting); kindness and gifts raise it more; insults, arguing and
++## pestering lower it.
++
++const STAGES := ["他人", "顔見知り", "知り合い", "親しい", "親友"]
++const CHAT_CAP := 8
++
++## What a moment of talk is worth.
++const GAIN := {
++	"new_topic": 1, "answered": 2, "same": 2, "laugh": 1, "thanks": 1, "compliment": 3, "asked_about_them": 2,
++	"disagree": -1, "pester": -2, "insult": -8,
++}
++
++static func level(trust: int) -> int:
++	if trust < 15: return 0
++	if trust < 35: return 1
++	if trust < 55: return 2
++	if trust < 75: return 3
++	return 4
++
++static func stage(trust: int) -> String:
++	return STAGES[level(trust)]
++
++## Raise or lower how close they feel. Talk gains share a daily cap; losses
++## and gifts do not.
++static func gain(world, p: Dictionary, kind: String) -> int:
++	var d := int(GAIN.get(kind, 0))
++	if d == 0:
++		return 0
++	if d > 0:
++		var day := int(world.s.minute) / 1440
++		if int(p.get("aff_day", -1)) != day:
++			p.aff_day = day
++			p.aff_today = 0
++		var room := CHAT_CAP - int(p.get("aff_today", 0))
++		d = mini(d, maxi(0, room))
++		p.aff_today = int(p.get("aff_today", 0)) + d
++	p.trust = clampi(int(p.get("trust", 30)) + d, 0, 100)
++	return d
++
++## The voice they use with the player now: close friends drop the polite
++## form (a polite young person or a calm one talks softly and plainly; a
++## prickly one becomes merely blunt).
++static func voice(p: Dictionary, base: String) -> String:
++	if level(int(p.get("trust", 30))) >= 3:
++		return {"calm": "warm", "young": "warm", "edgy": "gruff"}.get(base, base)
++	return base
++
++## How they call the player ("" = they do not use a name yet).
++static func call_player(world, p: Dictionary, voice_now: String) -> String:
++	var name := str(world.s.get("profile", {}).get("name", ""))
++	if name.is_empty():
++		return ""
++	var lv := level(int(p.get("trust", 30)))
++	if lv >= 4 and voice_now in ["gruff", "warm", "elder"]:
++		return name
++	if lv >= 3:
++		return name + ("ちゃん" if voice_now == "elder" and int(world.s.get("profile", {}).get("age", 30)) < 30 else "さん")
++	return ""
+diff --git a/scripts/affinity.gd.uid b/scripts/affinity.gd.uid
+new file mode 100644
+index 0000000..7e2a22f
+--- /dev/null
++++ b/scripts/affinity.gd.uid
+@@ -0,0 +1 @@
++uid://c3k8a3bev3jvc
 diff --git a/scripts/assault_scene.gd b/scripts/assault_scene.gd
 new file mode 100644
 index 0000000..432fd62
@@ -112044,7 +112162,7 @@ index 2c72ddd..4bf321d 100644
  			if not text.is_empty():
  				return {}
 diff --git a/scripts/main.gd b/scripts/main.gd
-index 0f2add4..51a23fc 100644
+index 0f2add4..ccae1aa 100644
 --- a/scripts/main.gd
 +++ b/scripts/main.gd
 @@ -63,6 +63,7 @@ var place_label: Label
@@ -112947,7 +113065,7 @@ index 0f2add4..51a23fc 100644
  	if not last_plan.ok:_append(str(last_plan.clarification));return
  	await _run_plan(last_plan)
  
-@@ -1776,19 +2019,19 @@ func _update_dialogue_input() -> void:
+@@ -1776,19 +2019,20 @@ func _update_dialogue_input() -> void:
  		var person: Dictionary = world.s.household_members[dialogue.partner]
  		if (person.location != location and not local_model.available()) or not dialogue.obstacle(world, location, person).is_empty():
  			dialogue.partner = -1
@@ -112959,8 +113077,10 @@ index 0f2add4..51a23fc 100644
  	if not survivor_partner.is_empty():
  		var who := Survivors.call_name(world, survivor_partner)
 -		command_input.placeholder_text = "%sに話しかける · 行動も書けます" % who
+-		convo_label.text = "%sと会話中" % who
 +		command_input.placeholder_text = "%sに話す・行動も書ける" % who
- 		convo_label.text = "%sと会話中" % who
++		# v149.40: how close they are, in a word.
++		convo_label.text = "%sと会話中（%s）" % [who, load("res://scripts/affinity.gd").stage(int(Survivors.person(world, survivor_partner).trust))]
  		convo_avatar.text = who.left(1)
  		_show_convo_face(Portraits.survivor_face(Survivors.person(world, survivor_partner)))
  	elif dialogue.partner >= 0:
@@ -112970,7 +113090,7 @@ index 0f2add4..51a23fc 100644
  		convo_label.text = "%sと会話中" % partner_name
  		convo_avatar.text = partner_name.left(1)
  		_show_convo_face(Portraits.housemate_face(world, dialogue.partner))
-@@ -1803,10 +2046,12 @@ func _show_convo_face(texture: Texture2D) -> void:
+@@ -1803,10 +2047,12 @@ func _show_convo_face(texture: Texture2D) -> void:
  ## and things to do otherwise. They send the text as if typed.
  func _suggestions() -> Array:
  	var out: Array = []
@@ -112984,7 +113104,7 @@ index 0f2add4..51a23fc 100644
  	if Navigation.indoor(location) and Siege.porch(world) > 0 and float(world.s.health) > 0:
  		out.append("家の中から迎え撃つ")
  	if str(NeighborFate.state(world).stage) == "attack" and (Navigation.indoor(location) or location == str(NeighborFate._person(world).get("place", ""))):
-@@ -1817,8 +2062,14 @@ func _suggestions() -> Array:
+@@ -1817,8 +2063,14 @@ func _suggestions() -> Array:
  			"help": return ["手伝う", "断る"]
  			"refuge": return ["家に入れる", "断る"]
  		return ["玄関に出る", "居留守を使う"]
@@ -113000,7 +113120,7 @@ index 0f2add4..51a23fc 100644
  		if world.has_home_power() and not bool(world.s.get("lights_off", false)):
  			raid_chips.push_front("明かりを消す")
  		return raid_chips
-@@ -1844,6 +2095,8 @@ func _suggestions() -> Array:
+@@ -1844,6 +2096,8 @@ func _suggestions() -> Array:
  		chips.append("何か知っていることはないか聞く")
  		if bool(sd.joinable):
  			chips.append("一緒に来ないか誘う")
@@ -113009,7 +113129,7 @@ index 0f2add4..51a23fc 100644
  		chips.append("会話を終える")
  		return chips
  	if dialogue.partner >= 0:
-@@ -1899,6 +2152,11 @@ func _suggestions() -> Array:
+@@ -1899,6 +2153,11 @@ func _suggestions() -> Array:
  			if HomeLife._nobody_awake_home(self) and (world.has_home_power() or float(world.s.sim.get("phone_charge", 0.0)) >= 20.0):
  				out.append("映画を観る")
  			out.append("本を読む")
@@ -113021,7 +113141,7 @@ index 0f2add4..51a23fc 100644
  	if location == "避難所" and Shelter.is_open(world):
  		out.append("配給を受け取る")
  		out.append("避難所の様子を聞く")
-@@ -1910,6 +2168,8 @@ func _suggestions() -> Array:
+@@ -1910,6 +2169,8 @@ func _suggestions() -> Array:
  		if int(world.s.inventory.get("wood", 0)) >= 1:
  			out.append("門を補強する")
  		out.append("掲示板を見る")
@@ -113030,7 +113150,7 @@ index 0f2add4..51a23fc 100644
  		if float(world.s.fatigue) >= 60.0 or world.hour_of_day() >= 21.0 or world.hour_of_day() < 5.0:
  			out.append("避難所で寝る")
  	if location == "コンビニ" and not bool(world.s.district.sites["コンビニ"].vacant):
-@@ -1946,7 +2206,7 @@ func _suggestions() -> Array:
+@@ -1946,7 +2207,7 @@ func _suggestions() -> Array:
  		if str(person.location) == location and float(person.health) > 0 and str(person.get("isolated", "")).is_empty():
  			out.append("%sに話しかける" % person.name)
  	for sid in Survivors.here(world, location):
@@ -113039,7 +113159,7 @@ index 0f2add4..51a23fc 100644
  			out.push_front("%sに話しかける" % Survivors.call_name(world, sid))
  	var graph := Navigation.graph(str(world.s.profile.housing))
  	for place in graph.get(location, []):
-@@ -1971,11 +2231,62 @@ func _suggestions() -> Array:
+@@ -1971,11 +2232,62 @@ func _suggestions() -> Array:
  			var req: Dictionary = mate.get("request", {})
  			if str(req.get("kind", "")) == "family" and (location == str(req.place) or _site() == str(req.place)):
  				out.push_front("%sの%sを探す" % [mate.name, req.rel])
@@ -113102,7 +113222,7 @@ index 0f2add4..51a23fc 100644
  	return out.slice(0, 6)
  
  func _refresh_suggestions() -> void:
-@@ -1984,7 +2295,7 @@ func _refresh_suggestions() -> void:
+@@ -1984,7 +2296,7 @@ func _refresh_suggestions() -> void:
  	for child in chips_row.get_children():
  		chips_row.remove_child(child)
  		child.queue_free()
@@ -113111,7 +113231,7 @@ index 0f2add4..51a23fc 100644
  	if (not ui_show_chips and not ended) or (world.s.health <= 0 and not ended):
  		chips_scroll.visible = false
  		return
-@@ -2614,7 +2925,19 @@ func _drain_walker_notices() -> void:
+@@ -2614,7 +2926,19 @@ func _drain_walker_notices() -> void:
  	var w := Walkers.ensure(world)
  	var notices: Array = w.notices
  	w.notices = []
@@ -113131,7 +113251,7 @@ index 0f2add4..51a23fc 100644
  		var said := false
  		for person in world.s.household_members:
  			said = said or str(line).begins_with(str(person.name) + "「")
-@@ -2638,6 +2961,27 @@ const LEAVE_WORDS := ["去る", "出ていく", "出て行く", "出ていこう
+@@ -2638,6 +2962,27 @@ const LEAVE_WORDS := ["去る", "出ていく", "出て行く", "出ていこう
  ## goes on as a housemate. The one who left rises somewhere on the streets
  ## days later.
  ## "明かりを消す" / "明かりをつける": light at night draws walkers to the house.
@@ -113159,7 +113279,7 @@ index 0f2add4..51a23fc 100644
  func _lights_command(cmd: String) -> bool:
  	if PlayerIntents.negated(cmd):
  		return false
-@@ -2834,11 +3178,12 @@ func _survivor_command(cmd: String) -> bool:
+@@ -2834,11 +3179,12 @@ func _survivor_command(cmd: String) -> bool:
  		result = Survivors.offers_text(world, id)
  	elif not negated and (NPCMemory._mentions(text, ["交換", "取引", "と換え", "トレード", "売って", "譲って", "ゆずって", "買いたい", "買わせて", "いくら", "分けてくれ", "分けてもら"]) or (NPCMemory._mentions(text, ["くれない", "ほしい", "欲しい", "ちょうだい"]) and not Trade.read_items(text).is_empty())):
  		result = Survivors.trade(world, id, text)
@@ -113174,7 +113294,7 @@ index 0f2add4..51a23fc 100644
  		result = str(answer[0])
  		if bool(answer[1]):
  			survivor_partner = ""
-@@ -2853,16 +3198,20 @@ func _survivor_command(cmd: String) -> bool:
+@@ -2853,16 +3199,20 @@ func _survivor_command(cmd: String) -> bool:
  		survivor_partner = ""
  		_update_dialogue_input()
  		return false
@@ -113204,7 +113324,7 @@ index 0f2add4..51a23fc 100644
  	_append(result)
  	_update_dialogue_input()
  	_refresh()
-@@ -2872,6 +3221,22 @@ func _survivor_talk(id: String, speech: String) -> String:
+@@ -2872,6 +3222,22 @@ func _survivor_talk(id: String, speech: String) -> String:
  	var reply := ""
  	if local_model.available():
  		_set_local_inference(true)
@@ -113227,7 +113347,7 @@ index 0f2add4..51a23fc 100644
  		var data := Survivors.context(world, id, speech, Walkers.count(world, location))
  		var last := ""
  		var history: Array = data.get("_history", [])
-@@ -2896,11 +3261,11 @@ func _survivor_talk(id: String, speech: String) -> String:
+@@ -2896,11 +3262,11 @@ func _survivor_talk(id: String, speech: String) -> String:
  	Survivors.talked(world, id)
  	world.advance_safe(2)
  	if reply.is_empty():
@@ -113244,7 +113364,7 @@ index 0f2add4..51a23fc 100644
  	Survivors.remember(world, id, speech, reply)
  	return "%s「%s」" % [Survivors.call_name(world, id), reply]
  
-@@ -2955,10 +3320,35 @@ func _process_leavers() -> void:
+@@ -2955,10 +3321,35 @@ func _process_leavers() -> void:
  		Mood.change(world.s, -15.0)
  		_remove_housemate(i)
  
@@ -113280,7 +113400,7 @@ index 0f2add4..51a23fc 100644
  	var kind := ""
  	if NPCMemory._mentions(cmd, ["追い払", "怒鳴", "大声", "出ていけ", "帰れ", "叫"]):
  		kind = "shout"
-@@ -3129,11 +3519,20 @@ func _eat_before_sleep() -> String:
+@@ -3129,11 +3520,20 @@ func _eat_before_sleep() -> String:
  
  func _shelter_command(cmd: String) -> bool:
  	if location != "避難所":
@@ -113301,7 +113421,7 @@ index 0f2add4..51a23fc 100644
  	if NPCMemory._mentions(cmd, ["掲示板", "張り紙", "貼り紙"]):
  		world.advance_safe(5)
  		_append(Shelter.board(world))
-@@ -3211,9 +3610,279 @@ func _comfort_command(cmd: String) -> bool:
+@@ -3211,9 +3611,279 @@ func _comfort_command(cmd: String) -> bool:
  		return true
  	return false
  
@@ -113582,7 +113702,7 @@ index 0f2add4..51a23fc 100644
  		return true
  	for index in world.s.household_members.size():
  		var person: Dictionary = world.s.household_members[index]
-@@ -3457,6 +4126,9 @@ func _parse_wait_minutes(cmd: String) -> int:
+@@ -3457,6 +4127,9 @@ func _parse_wait_minutes(cmd: String) -> int:
  # substring-based execution. This is a bounded Japanese grammar, not an LLM.
  func _canonical_command(raw: String) -> String:
  	var cmd := raw.strip_edges().trim_suffix("。").replace("　", " ")
@@ -113592,7 +113712,7 @@ index 0f2add4..51a23fc 100644
  	for ending in ["してください", "して下さい", "してほしい"]:
  		if cmd.ends_with(ending): cmd = cmd.trim_suffix(ending) + "する"
  	var aliases := {
-@@ -3473,8 +4145,17 @@ func _canonical_command(raw: String) -> String:
+@@ -3473,8 +4146,17 @@ func _canonical_command(raw: String) -> String:
  		"家に入る":"家に戻る", "周りを見る":"周囲を見る"
  	}
  	if aliases.has(cmd): return aliases[cmd]
@@ -113611,7 +113731,7 @@ index 0f2add4..51a23fc 100644
  	if _parse_wait_minutes(cmd) != -1: return cmd
  	var movement := RegEx.new()
  	movement.compile("^(寝室|居間|リビング|台所|キッチン|玄関)(へ|に)(移動|移動する|行く|戻る)$")
-@@ -3494,7 +4175,23 @@ func _district_map() -> String:
+@@ -3494,7 +4176,23 @@ func _district_map() -> String:
  
  func _interpret(raw: String) -> String:
  	var clean := raw.strip_edges().trim_suffix("。")
@@ -113635,7 +113755,7 @@ index 0f2add4..51a23fc 100644
  	if not target.is_empty(): return _move_to(target)
  	if clean == "街の地図を見る":
  		return _district_map()
-@@ -3506,6 +4203,146 @@ func _interpret(raw: String) -> String:
+@@ -3506,6 +4204,146 @@ func _interpret(raw: String) -> String:
  			return _move_to(str(neighbours[0]))
  		var index := Navigation.STREETS.find(location)
  		return _move_to(Navigation.STREETS[(index + 1) % Navigation.STREETS.size()])
@@ -113782,7 +113902,7 @@ index 0f2add4..51a23fc 100644
  	if location == "デパート" and clean == "物資を探索する":
  		return "1階は化粧品や雑貨の売り場で、食べ物や水はほとんどない。食品売場は地下1階だ（「デパ地下へ行く」）。"
  	if clean in District.COMMANDS or (clean == "物資を探索する" and District.SITES.has(_site())):
-@@ -3532,6 +4369,18 @@ func _interpret(raw: String) -> String:
+@@ -3532,6 +4370,18 @@ func _interpret(raw: String) -> String:
  			return "%sの品ぞろえを確かめた。" % ShopWindow.title_for(location)
  		return District.describe(world, _site()) if District.SITES.has(_site()) and (bool(world.s.district.sites[_site()].vacant) or not District.is_shop(_site())) else _shop_inventory()
  	if clean == "住居を点検":return _observe("inspect")
@@ -113801,7 +113921,7 @@ index 0f2add4..51a23fc 100644
  	var purchase := RegEx.new()
  	purchase.compile("^(?:(食品店|金物店|薬局|コンビニ|デパート)で)?(食料|水|飲料水|木材|部品|種|包帯|浄水器|ソーラーパネル|蓄電池)を(?:([0-9]{1,2})(?:個|箱|セット|本|袋|つ|缶|パック))?(?:買う|購入する)$")
  	var bought := purchase.search(clean)
-@@ -3539,7 +4388,7 @@ func _interpret(raw: String) -> String:
+@@ -3539,7 +4389,7 @@ func _interpret(raw: String) -> String:
  		if District.SITES.has(_site()) and not District.is_shop(_site()):
  			if not bought.get_string(1).is_empty() and bought.get_string(1) != location:
  				return "指定した店にいない。"
@@ -113810,7 +113930,7 @@ index 0f2add4..51a23fc 100644
  			if location == "デパート" and not stock_item.is_empty():
  				return "食料品と飲み水は、地下1階の食品売場で売っている（「デパ地下へ行く」）。"
  			var stock_quantity := 1 if bought.get_string(3).is_empty() else int(bought.get_string(3))
-@@ -3670,18 +4519,23 @@ func _execute_command(cmd: String) -> String:
+@@ -3670,18 +4520,23 @@ func _execute_command(cmd: String) -> String:
  		if location != "屋外": return "探索には屋外に出る必要がある。"
  		return world.longplay_action("scavenge")
  	if cmd.contains("プランター") and (cmd.contains("作") or cmd.contains("製作")):
@@ -113840,7 +113960,7 @@ index 0f2add4..51a23fc 100644
  		var result: String = world.action("harvest")
  		if result.begins_with("収穫した"): world.advance(30)
  		return result
-@@ -3696,7 +4550,8 @@ func _execute_command(cmd: String) -> String:
+@@ -3696,7 +4551,8 @@ func _execute_command(cmd: String) -> String:
  	if cmd.contains("寝る") or cmd.contains("睡眠"):
  		if location != "寝室" and Navigation.indoor(location):
  			_append(_move_to("寝室"))
@@ -113850,7 +113970,7 @@ index 0f2add4..51a23fc 100644
  			return "寝室か、寝泊まりできる拠点に移動する必要がある。"
  		var before := _eat_before_sleep()
  		var elapsed: int = world.advance_safe(480, true)
-@@ -3709,7 +4564,12 @@ func _execute_command(cmd: String) -> String:
+@@ -3709,7 +4565,12 @@ func _execute_command(cmd: String) -> String:
  				return "食事をするには台所へ行こう。"
  		var light_meal := float(world.s.hunger) < 15.0
  		if not _eat_here():
@@ -113864,7 +113984,7 @@ index 0f2add4..51a23fc 100644
  		# A hungry person eats a proper meal, not one bite (up to 3 portions).
  		var portions := 1
  		while portions < 3 and float(world.s.hunger) >= 20.0 and _eat_here():
-@@ -3718,7 +4578,11 @@ func _execute_command(cmd: String) -> String:
+@@ -3718,7 +4579,11 @@ func _execute_command(cmd: String) -> String:
  		return "軽くつまんだ。まだあまりお腹は空いていなかった。" if light_meal else ("しっかり食事を取った。" if portions > 1 else "食事を取った。")
  	if cmd.contains("水を飲") or cmd.contains("飲み水"):
  		if not _drink_here():
@@ -113877,7 +113997,7 @@ index 0f2add4..51a23fc 100644
  		var cups := 1
  		while cups < 3 and float(world.s.thirst) >= 20.0 and _drink_here():
  			cups += 1
-@@ -3754,6 +4618,14 @@ func _execute_command(cmd: String) -> String:
+@@ -3754,6 +4619,14 @@ func _execute_command(cmd: String) -> String:
  			var far := Walkers.far_sounds(world, location)
  			if not far.is_empty():
  				observed += "\n" + far
@@ -113892,7 +114012,7 @@ index 0f2add4..51a23fc 100644
  			var sign := NeighborFate.sign(world, false)
  			if not sign.is_empty():
  				observed += "\n" + sign
-@@ -3775,7 +4647,12 @@ func _execute_command(cmd: String) -> String:
+@@ -3775,7 +4648,12 @@ func _execute_command(cmd: String) -> String:
  	if cmd.contains("周囲") or cmd.contains("見回"):
  		world.advance(1)
  		return _look()
@@ -113906,7 +114026,7 @@ index 0f2add4..51a23fc 100644
  
  
  # Illustration choice is a pure function of current location, observation and
-@@ -3795,6 +4672,40 @@ func _base_texture() -> Texture2D:
+@@ -3795,6 +4673,40 @@ func _base_texture() -> Texture2D:
  			return scene_view.location_texture(location, name, "")
  	return null
  
@@ -113947,7 +114067,7 @@ index 0f2add4..51a23fc 100644
  func _visual_phase() -> String:
  	# v149.28: the shelter looks the way it is, not the way the city is.
  	if location == "避難所":
-@@ -3838,7 +4749,31 @@ func _scene_caption() -> String:
+@@ -3838,7 +4750,31 @@ func _scene_caption() -> String:
  func _can_live_here() -> bool:
  	return Navigation.indoor(location) or District.prepared(world, _site())
  
@@ -113979,7 +114099,7 @@ index 0f2add4..51a23fc 100644
  	return world.eat() if Navigation.indoor(location) else District.consume(world, _site(), "food")
  
  func _drink_here() -> bool:
-@@ -3858,8 +4793,18 @@ func _look(inspect_details: bool = true) -> String:
+@@ -3858,8 +4794,18 @@ func _look(inspect_details: bool = true) -> String:
  	if inspect_details or observed != "新しく確認できた出来事はない。":
  		paragraphs.append(observed)
  	# Stage 6: how safe it is here, once the city has broken down.
@@ -113998,7 +114118,7 @@ index 0f2add4..51a23fc 100644
  		var far := Walkers.far_sounds(world, location)
  		if not far.is_empty():
  			paragraphs.append(far)
-@@ -3875,6 +4820,9 @@ func _site() -> String:
+@@ -3875,6 +4821,9 @@ func _site() -> String:
  
  func _move_to(destination: String, companion: Dictionary = {}) -> String:
  	if world.s.health<=0:return "死亡している。保存した記録を読み込める。"
@@ -114008,7 +114128,7 @@ index 0f2add4..51a23fc 100644
  	var path := Navigation.route(location,destination,str(world.s.profile.housing))
  	if path.is_empty():return "この住居からその場所へ移動する経路がない。"
  	if path.size()==1:return "すでに%sにいる。"%destination
-@@ -3906,6 +4854,8 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
+@@ -3906,6 +4855,8 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
  		if District.SITES.has(next_place) and not District.can_enter(world, next_place):
  			break
  		location=next_place
@@ -114017,7 +114137,7 @@ index 0f2add4..51a23fc 100644
  		_sync_player_position()
  		if not companion.is_empty():
  			companion.location = location
-@@ -3928,8 +4878,12 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
+@@ -3928,8 +4879,12 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
  		if elapsed<=0 or world.s.health<=0:break
  		# v149.24: the dead on the way stop the walk there.
  		if location != path[-1] and Walkers.count(world, location) > 0:
@@ -114032,7 +114152,7 @@ index 0f2add4..51a23fc 100644
  	visual_focus=""
  	event_visual=""
  	selected_event.clear()
-@@ -3943,6 +4897,12 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
+@@ -3943,6 +4898,12 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
  	if location != destination and District.SITES.has(destination) and world.s.health > 0:
  		result += " 到着時には%sに入れなかった。" % destination
  	# v149.28: what was carried home goes into the kitchen stock.
@@ -114045,7 +114165,7 @@ index 0f2add4..51a23fc 100644
  	if Navigation.indoor(location) and not Navigation.indoor(str(path[0])) and world.s.health > 0:
  		var bag: Dictionary = world.s.district.bag
  		var food := float(bag.food)
-@@ -3958,6 +4918,10 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
+@@ -3958,6 +4919,10 @@ func _move_to(destination: String, companion: Dictionary = {}) -> String:
  			result += "\n持ち帰った%sを、台所の備蓄にしまった。" % "と".join(parts)
  	if world.s.health <= 0:
  		return result
@@ -114056,7 +114176,7 @@ index 0f2add4..51a23fc 100644
  	return result + "\n\n" + _look(false)
  func _door_action(command: String) -> String:
  	if world.s.health<=0:return "死亡している。"
-@@ -4037,6 +5001,16 @@ func _read_news(command: String) -> String:
+@@ -4037,6 +5002,16 @@ func _read_news(command: String) -> String:
  	if not outbreak.is_empty() and channel != "radio":
  		var top := "\n".join(outbreak)
  		report = top if report=="新しく確認できた出来事はない。" else top + "\n" + report
@@ -114699,10 +114819,10 @@ index 5b507de..6610b8f 100644
  	if from in DEPARTMENT or to in DEPARTMENT:
 diff --git a/scripts/neighbor_talk.gd b/scripts/neighbor_talk.gd
 new file mode 100644
-index 0000000..7bbc251
+index 0000000..70b2738
 --- /dev/null
 +++ b/scripts/neighbor_talk.gd
-@@ -0,0 +1,842 @@
+@@ -0,0 +1,923 @@
 +extends RefCounted
 +## v149.40: everyday conversation in each person's own voice.
 +## Common things people say to each other are answered from written lines
@@ -115016,7 +115136,22 @@ index 0000000..7bbc251
 +
 +## v149.40: nothing fits: a plain answer in the person's voice instead of an
 +## unrelated line ("" when the person is silent anyway).
++## Not understood: ways to let it pass gracefully (Façade's deflections).
++const DEFLECT := [
++	["うーん、難しいことはよく分からなくて……。", "うーん、難しいことはよく分からない。"],
++	["それは、また今度ゆっくり聞かせてください。", "それは、また今度ゆっくり聞かせてくれ。"],
++	["へえ……そういうものなんですね。", "へえ……そういうもんか。"],
++	["ごめんなさい、ちょっとぼんやりしてて。もう一回いいですか？", "悪い、ちょっとぼんやりしてた。もう一回いいか？"],
++]
++
 +static func fallback(p: Dictionary, voice: String, crisis: bool, text: String) -> String:
++	var n0 := int(p.get("said", 0))
++	if not crisis and voice not in ["child", "foreign"] and n0 % 2 == 1:
++		var row: Array = DEFLECT[(n0 / 2) % DEFLECT.size()]
++		return soften_q(render(p, voice, str(row[0]), str(row[1])), voice, _gender(p))
++	return _fallback_plain(p, voice, crisis, text)
++
++static func _fallback_plain(p: Dictionary, voice: String, crisis: bool, text: String) -> String:
 +	var q := text.ends_with("？") or text.ends_with("?") or text.ends_with("か") or text.ends_with("の")
 +	var table: Dictionary = EXTRA_CRISIS if crisis else EXTRA
 +	var row: Dictionary = table.get(voice, table["calm"])
@@ -115156,7 +115291,7 @@ index 0000000..7bbc251
 +		return "light"
 +	return ""
 +
-+static func liven(p: Dictionary, voice: String, topic: String, text: String, crisis: bool) -> String:
++static func liven(p: Dictionary, voice: String, topic: String, text: String, crisis: bool, world = null) -> String:
 +	if text.is_empty():
 +		return text
 +	var g := _gender(p)
@@ -115182,9 +115317,21 @@ index 0000000..7bbc251
 +	# was itself about them alone).
 +	var row := _ledger(topic)
 +	var cat := str(row[1]) if not row.is_empty() else ""
-+	if not crisis and n % 3 == 0 and int(p.get("trust", 30)) >= 20 and not topic in PERSONAL and (cat in ASK_BACK_CATS or topic in ["hobby", "food", "work", "family", "area", "pet"]) and not out.ends_with("？") and not out.ends_with("?"):
++	var Aff = load("res://scripts/affinity.gd")
++	var lv: int = Aff.level(int(p.get("trust", 30)))
++	# A stranger answers in a word: the first sentence, no feeling, no questions.
++	if lv == 0:
++		var first := text.get_slice("。", 0)
++		return first + ("。" if not first.ends_with("？") and not first.ends_with("！") else "")
++	# Friends ask back more often.
++	var every := 2 if lv >= 3 else 3
++	if not crisis and lv >= 2 and n % every == 0 and not topic in PERSONAL and (cat in ASK_BACK_CATS or topic in ["hobby", "food", "work", "family", "area", "pet"]) and not out.ends_with("？") and not out.ends_with("?"):
 +		var a = ASK_BACK.get(voice, "")
 +		var ask := str(a[g]) if a is Array else str(a)
++		# By name, once they are close.
++		var name: String = Aff.call_player(world, p, voice) if world != null else ""
++		if not name.is_empty() and not ask.is_empty():
++			ask = name + "は？"
 +		if not ask.is_empty():
 +			out += "　" + ask
 +			p.pending_q = true
@@ -115259,6 +115406,35 @@ index 0000000..7bbc251
 +		return ""
 +	return render(p, voice, str(row[0]), str(row[1]))
 +
++## A few words for what a topic was about ("仕事", "好きな食べ物"), or "".
++const NO_LABEL := ["greet", "bye", "thanks", "call", "agree", "unsure", "ok", "sorry", "good_night", "see_you", "congrats", "nice_meet", "compliment", "appearance", "like_me", "about_me", "know_me", "time_now", "hurry", "apology_late", "help"]
++const LABELS := {"news": "ニュース", "news_seen": "ニュース", "weather": "天気", "cold": "寒さ", "hot": "暑さ", "work": "仕事", "family": "家族", "food": "食べ物", "area": "この辺り", "plan": "予定", "worry": "心配事", "hobby": "趣味", "pet": "動物"}
++static func topic_label(topic: String) -> String:
++	if topic in NO_LABEL:
++		return ""
++	if LABELS.has(topic):
++		return str(LABELS[topic])
++	var row := _ledger(topic)
++	if row.is_empty():
++		return ""
++	return str((row[2] as Array)[0]).trim_suffix("は").trim_suffix("、")
++
++## A greeting that fits how close they are.
++static func stage_greeting(world, p: Dictionary, voice: String) -> String:
++	var Aff = load("res://scripts/affinity.gd")
++	var lv: int = Aff.level(int(p.get("trust", 30)))
++	var base := time_greeting(p, voice, int(world.hour_of_day()))
++	if lv == 0:
++		return {"child": "……。", "foreign": "……ハイ。"}.get(voice, "……どうも。")
++	var name: String = Aff.call_player(world, p, voice)
++	if lv >= 3 and not name.is_empty():
++		var reg := register_of(voice)
++		var open := "あ、%s。" % name
++		if lv >= 4:
++			open += "会いたかったよ。" if reg == "plain" else ("待ってましたよ。" if reg == "polite" else "")
++		return open + base.trim_prefix("あ、").trim_prefix("おう、").trim_prefix("やあ、").trim_prefix("あら、").trim_prefix("おや、").trim_prefix("まあ、")
++	return base
++
 +static func time_greeting(p: Dictionary, voice: String, hour: int) -> String:
 +	if hour >= 23 or hour < 4:
 +		return pick_voiced(LATE, p, voice, 0)
@@ -115286,12 +115462,14 @@ index 0000000..7bbc251
 +
 +static func act_reply(p: Dictionary, voice: String, text: String, n: int) -> String:
 +	if has_any(text, INSULT_WORDS):
-+		p.trust = maxi(0, int(p.get("trust", 30)) - 8)
 +		p.offended = true
++		p.last_act = "insult"
 +		return pick_voiced(OFFENDED, p, voice, 0)
 +	if text.length() <= 14 and has_any(text, DISAGREE_WORDS):
++		p.last_act = "disagree"
 +		return pick_voiced(DISAGREE, p, voice, n)
 +	if text.length() <= 10 and has_any(text, LAUGH_WORDS):
++		p.last_act = "laugh"
 +		return pick_voiced(LAUGH, p, voice, n)
 +	return ""
 +
@@ -115328,7 +115506,18 @@ index 0000000..7bbc251
 +			return soften_q(render(p, voice, str(row[2]).replace("{v}", str(f.v)), str(row[3]).replace("{v}", str(f.v))), voice, _gender(p))
 +	if not allow_ask:
 +		return ""
-+	# 2. Ask about something not yet talked about.
++	# 2. A close friend tells something of their own, once.
++	if load("res://scripts/affinity.gd").level(int(p.get("trust", 30))) >= 3:
++		var told: Dictionary = p.get("confided", {})
++		var fam := str(persona(p).get("family", ""))
++		for row in CONFIDE:
++			var key := str(row[0])
++			if told.has(key) or (str(row[1]) != "" and str(row[1]) != fam):
++				continue
++			told[key] = true
++			p.confided = told
++			return render(p, voice, str(row[2]), str(row[3]))
++	# 3. Ask about something not yet talked about.
 +	var order: Array = Ledger.ASK.keys()
 +	var start := absi(hash(str(p.get("name", "")))) % order.size()
 +	var asked: Dictionary = p.get("asked", {})
@@ -115346,6 +115535,18 @@ index 0000000..7bbc251
 +			return "……" + q.trim_prefix("ところで、")
 +		return q if q.begins_with("ところで") else "ところで、" + q
 +	return ""
++
++## What a close friend confides: [key, family it fits ("" = anyone), polite, plain].
++const CONFIDE := [
++	["kids_worry", "子どものいる家族", "実はね、子どものことで最近ちょっと悩んでいて。誰にも言えなかったんですけど。", "実はな、子どものことで最近ちょっと悩んでる。誰にも言えなかったんだけど。"],
++	["work_tired", "共働きの夫婦", "ここだけの話、最近、仕事を辞めたいって思うことがあるんです。", "ここだけの話、最近、仕事を辞めたいと思うことがある。"],
++	["alone_night", "一人暮らしの高齢者", "本当はね、夜になると一人が心細くて。あなたと話せると、ほっとするんです。", "本当はな、夜になると一人が心細い。あんたと話せると、ほっとする。"],
++	["student_home", "学生の一人暮らし", "実は、最近ちょっとホームシックで。実家の母の料理が恋しいんです。", "実は、最近ちょっとホームシックだ。実家の母の料理が恋しい。"],
++	["single_life", "単身の会社員", "ここだけの話、このままずっと一人なのかなって、たまに考えるんです。", "ここだけの話、このままずっと一人なのかって、たまに考える。"],
++	["old_couple", "老夫婦", "実はね、連れ合いの物忘れが少し増えてきて。心配なんです。", "実はな、連れ合いの物忘れが少し増えてきた。心配だ。"],
++	["glad_met", "", "あなたが隣に越してきてくれて、本当によかったと思ってるんです。", "あんたが近くにいてくれて、本当によかったと思ってる。"],
++	["old_dream", "", "昔、本当は絵描きになりたかったんです。誰にも言ったことないんですけど。", "昔、本当は絵描きになりたかった。誰にも言ったことはないけど。"],
++]
 +
 +## A plain question said softly by the soft-spoken ("何してるんだ？" → "何してるの？").
 +static func soften_q(text: String, voice: String, g: int) -> String:
@@ -120286,7 +120487,7 @@ index 0000000..8ecfd8f
 @@ -0,0 +1 @@
 +uid://bpirh6ao8ekbg
 diff --git a/scripts/survivors.gd b/scripts/survivors.gd
-index 5ea74f7..d5bbb09 100644
+index 5ea74f7..8bc9b3f 100644
 --- a/scripts/survivors.gd
 +++ b/scripts/survivors.gd
 @@ -89,11 +89,92 @@ static func _pick_weighted(rng: RandomNumberGenerator, weights: Dictionary) -> S
@@ -120648,7 +120849,7 @@ index 5ea74f7..d5bbb09 100644
  		return "tone_casual"
  	# Ordinary days: nothing has happened yet.
  	if not active(world):
-@@ -945,16 +1128,169 @@ static func reject_reason(world, id: String, line: String, speech: String) -> St
+@@ -945,16 +1128,207 @@ static func reject_reason(world, id: String, line: String, speech: String) -> St
  ## something else, which then goes to the model.
  static func topic_reply(world, id: String, text: String) -> String:
  	var topic := ""
@@ -120672,6 +120873,13 @@ index 5ea74f7..d5bbb09 100644
 +	return reply_for(world, id, topic)
 +
 +const NeighborTalk = preload("res://scripts/neighbor_talk.gd")
++const Affinity = preload("res://scripts/affinity.gd")
++
++## The voice a person uses with the player now (closer friends speak more
++## plainly).
++static func talk_voice(world, p: Dictionary) -> String:
++	var base := str(p.voice) if active(world) else str(p.get("small_voice", p.voice))
++	return Affinity.voice(p, base)
 +## Topics the model may choose (the written lines answer them).
 +static func topics() -> Array:
 +	return NeighborTalk.all_topics()
@@ -120682,21 +120890,30 @@ index 5ea74f7..d5bbb09 100644
  		return ""
  	var p := person(world, id)
 +	var crisis := active(world)
-+	var voice := str(p.voice) if crisis else str(p.get("small_voice", p.voice))
++	var voice := talk_voice(world, p)
 +	if crisis:
 +		# The older table answers these after the breakdown.
 +		topic = {"work": "past", "worry": "fear", "help": "needs"}.get(topic, topic)
 +		if not topic in ["past", "sleep", "safe", "plan", "name", "injury", "family", "needs", "happened", "fear", "ok", "thanks"]:
-+			return NeighborTalk.liven(p, voice, topic, NeighborTalk.line(world, p, topic, true, voice), true)
++			return NeighborTalk.liven(p, voice, topic, NeighborTalk.line(world, p, topic, true, voice), true, world)
 +	else:
 +		if topic == "greet":
-+			var hello := NeighborTalk.time_greeting(p, voice, int(world.hour_of_day()))
-+			var recall := NeighborTalk.initiative(world, p, voice, false)
++			var hello := NeighborTalk.stage_greeting(world, p, voice)
++			# Meeting again on another day: what they talked about last time.
++			var day := int(world.s.minute) / 1440
++			var before := str(p.get("last_talk_label", ""))
++			var last_day := int(p.get("last_talk_day", day))
++			var recall := ""
++			if Affinity.level(int(p.trust)) >= 2 and day > last_day and not before.is_empty() and int(p.get("mentioned_day", -1)) != day:
++				p.mentioned_day = day
++				recall = NeighborTalk.render(p, voice, "この前は、%sの話で盛り上がりましたね。" % before, "この前は、%sの話をしたな。" % before)
++			if recall.is_empty():
++				recall = NeighborTalk.initiative(world, p, voice, false)
 +			return hello + ("　" + recall if not recall.is_empty() else "")
 +		if topic in ["news", "news_seen", "disease_view"] and str(world.s.get("society", "normal")) == "alert":
 +			return NeighborTalk.liven(p, voice, "worry", NeighborTalk.render(p, voice, NeighborTalk.ALERT_NEWS[0], NeighborTalk.ALERT_NEWS[1]), false)
-+		return NeighborTalk.liven(p, voice, topic, NeighborTalk.line(world, p, topic, false, voice), false)
-+	return NeighborTalk.liven(p, voice, topic, _crisis_line(world, p, topic), true)
++		return NeighborTalk.liven(p, voice, topic, NeighborTalk.line(world, p, topic, false, voice), false, world)
++	return NeighborTalk.liven(p, voice, topic, _crisis_line(world, p, topic), true, world)
 +
 +## v149.40: one turn of a conversation. Follows the thread ("へえ", "なんで？",
 +## "私も", an answer to their own question), never says the same thing
@@ -120705,7 +120922,7 @@ index 5ea74f7..d5bbb09 100644
 +static func converse(world, id: String, text: String) -> String:
 +	var p := person(world, id)
 +	var crisis := active(world)
-+	var voice := str(p.voice) if crisis else str(p.get("small_voice", p.voice))
++	var voice := talk_voice(world, p)
 +	var t := text.strip_edges()
 +	# Names are not topics ("石川さん" is not about a river).
 +	for name in Parts.SURNAMES + [str(p.name), str(p.label)]:
@@ -120730,6 +120947,7 @@ index 5ea74f7..d5bbb09 100644
 +	if not act.is_empty():
 +		p.said = n + 1
 +		p.pending_q = false
++		Affinity.gain(world, p, str(p.get("last_act", "")))
 +		return act
 +	# Their own question answered ("あなたは？" → "釣りです"), whatever the words.
 +	# A new subject ("ところで…") or a remark ("寒くなりましたね") is not an answer.
@@ -120741,6 +120959,7 @@ index 5ea74f7..d5bbb09 100644
 +		# Remember what they told about themselves, to bring up later.
 +		var about := str(p.get("asked_topic", last))
 +		NeighborTalk.remember_fact(world, p, about, NeighborTalk.answer_value(t))
++		Affinity.gain(world, p, "answered")
 +		var heard := NeighborTalk.pick_voiced(NeighborTalk.SAME, p, voice, n) if NeighborTalk.has_any(t, NeighborTalk.ME_TOO_WORDS) or t.contains("同じ") else NeighborTalk.pick_voiced(NeighborTalk.HEARD, p, voice, n)
 +		# Now and then the talk moves on to something of their own.
 +		if not crisis and n % 2 == 0 and int(p.get("trust", 30)) >= 20:
@@ -120753,6 +120972,7 @@ index 5ea74f7..d5bbb09 100644
 +		if NeighborTalk.has_any(t, NeighborTalk.ME_TOO_WORDS):
 +			p.pending_q = false
 +			p.said = n + 1
++			Affinity.gain(world, p, "same")
 +			return NeighborTalk.pick_voiced(NeighborTalk.SAME, p, voice, n)
 +		if NeighborTalk.has_any(t, NeighborTalk.WHY_WORDS) or NeighborTalk.has_any(t, NeighborTalk.BACK_WORDS):
 +			p.pending_q = false
@@ -120760,7 +120980,9 @@ index 5ea74f7..d5bbb09 100644
 +			var told: Dictionary = p.get("more_told", {})
 +			# Someone they hardly know does not open up; a friend goes deeper.
 +			var depth := int(told.get(last, 0))
-+			var more := "" if crisis or int(p.get("trust", 30)) < 15 or depth >= 2 else NeighborTalk.more_line(p, voice, last, depth)
++			# A nodding acquaintance tells one thing more; an acquaintance two.
++			var lv := Affinity.level(int(p.get("trust", 30)))
++			var more := "" if crisis or lv == 0 or depth >= mini(2, lv) else NeighborTalk.more_line(p, voice, last, depth)
 +			if more.is_empty():
 +				var done := NeighborTalk.pick_voiced(NeighborTalk.WHY_NONE if NeighborTalk.has_any(t, NeighborTalk.WHY_WORDS) else NeighborTalk.NO_MORE, p, voice, n)
 +				# Nothing more on that: they move the talk on.
@@ -120789,12 +121011,22 @@ index 5ea74f7..d5bbb09 100644
 +static func say_topic(world, id: String, topic: String) -> String:
 +	var p := person(world, id)
 +	var crisis := active(world)
-+	var voice := str(p.voice) if crisis else str(p.get("small_voice", p.voice))
++	var voice := talk_voice(world, p)
 +	var seen: Dictionary = p.get("topic_seen", {})
 +	var count := int(seen.get(topic, 0))
 +	seen[topic] = count + 1
 +	p.topic_seen = seen
 +	p.pending_q = false
++	# Closeness: a new subject is a pleasant chat; pestering is not.
++	if count == 0:
++		Affinity.gain(world, p, "compliment" if topic == "compliment" else ("thanks" if topic == "thanks" else "new_topic"))
++	elif count >= 2:
++		Affinity.gain(world, p, "pester")
++	# What today's talk was about, to bring up next time.
++	var label := NeighborTalk.topic_label(topic)
++	if not label.is_empty():
++		p.last_talk_day = int(world.s.minute) / 1440
++		p.last_talk_label = label
 +	if count >= 2 and not topic in ["greet", "thanks", "bye", "call", "agree", "unsure"]:
 +		p.last_topic = topic
 +		p.said = int(p.get("said", 0)) + 1
@@ -120818,8 +121050,15 @@ index 5ea74f7..d5bbb09 100644
 +static func plain_reply(world, id: String, speech: String) -> String:
 +	var p := person(world, id)
 +	var crisis := active(world)
-+	var voice := str(p.voice) if crisis else str(p.get("small_voice", p.voice))
-+	return NeighborTalk.fallback(p, voice, crisis, speech.strip_edges())
++	var voice := talk_voice(world, p)
++	var said := NeighborTalk.fallback(p, voice, crisis, speech.strip_edges())
++	p.said = int(p.get("said", 0)) + 1
++	# Among friends, a puzzled moment moves on to something else.
++	if not crisis and Affinity.level(int(p.trust)) >= 2 and int(p.said) % 3 == 0:
++		var next := NeighborTalk.initiative(world, p, voice)
++		if not next.is_empty():
++			said += "　" + next
++	return said
 +
 +static func _crisis_line(world, p: Dictionary, topic: String) -> String:
  	var tag := str(p.tag)
@@ -127111,6 +127350,105 @@ index 424a484..df2fa2d 100644
  	tp.voice = "calm"
  	tp.tag = ""
  	check(Survivors.reject_reason(w4, probe_id, "眠れてない。心配してるんだ。", "眠れてる？") == "tone_casual", "a polite person turning casual is rejected")
+diff --git a/tests/test_talk_affinity149_40.gd b/tests/test_talk_affinity149_40.gd
+new file mode 100644
+index 0000000..2e5a12c
+--- /dev/null
++++ b/tests/test_talk_affinity149_40.gd
+@@ -0,0 +1,86 @@
++extends SceneTree
++## v149.40: how close a person feels (好感度) changes how they talk, and talk
++## changes how close they feel (a little a day; insults a lot).
++const Main = preload("res://main.tscn")
++const S = preload("res://scripts/survivors.gd")
++const A = preload("res://scripts/affinity.gd")
++var fails: Array = []
++func check(ok: bool, what: String) -> void:
++	if not ok:
++		fails.append(what)
++func _initialize() -> void:
++	call_deferred("run")
++func fresh(p: Dictionary) -> void:
++	for k in ["topic_seen", "more_told", "last_topic", "pending_q", "said", "asked", "confided", "player_facts", "aff_today", "aff_day", "cond_used"]:
++		p.erase(k)
++func run() -> void:
++	var g = Main.instantiate()
++	root.add_child(g)
++	for i in 3: await process_frame
++	g._start_new_game(g.world.DEFAULT_PROFILE.duplicate(true))
++	g._finish_intro()
++	var w = g.world
++	var me := str(w.s.profile.name)
++	var people: Dictionary = S.ensure(w).people
++	var id := ""
++	for k in people:
++		if bool(people[k].get("neighbor", false)):
++			id = k
++	var p: Dictionary = people[id]
++	p.voice = "calm"; p.small_voice = "calm"; p.gender = "女性"
++	p.persona_cache = {"family": "子どものいる家族", "age": 35, "others": [{"age": 4}]}
++	# A stranger: a word, no warmth.
++	p.trust = 5
++	fresh(p)
++	check(S.converse(w, id, "こんにちは") == "……どうも。", "a stranger's greeting")
++	var curt := S.converse(w, id, "お仕事は何を？")
++	check(curt.count("。") <= 1 and not curt.contains("あなたは"), "a stranger answers in a word: " + curt)
++	# Acquaintances: polite, asks back now and then.
++	p.trust = 40
++	fresh(p)
++	var polite := S.converse(w, id, "好きな食べ物は？")
++	check(polite.contains("です") or polite.contains("ます"), "an acquaintance is polite: " + polite)
++	# Close: the polite neighbour talks plainly and uses the player's name.
++	p.trust = 60
++	fresh(p)
++	var hi := S.converse(w, id, "こんにちは")
++	check(hi.begins_with("あ、%sさん" % me), "a friend greets by name: " + hi)
++	var plain := S.converse(w, id, "好きな食べ物は？")
++	check(not plain.contains("です") and not plain.contains("ます"), "a friend drops the polite form: " + plain)
++	var asked := ""
++	for t in ["お仕事は何を？", "休みの日は何してます？", "この辺は長いんですか？", "ご家族は？"]:
++		var r := S.converse(w, id, t)
++		if r.contains(me):
++			asked = r
++	check(not asked.is_empty(), "a friend asks back by name")
++	# A friend confides something of their own.
++	p.said = 0
++	var told := ""
++	for i in 6:
++		var r2 := S.converse(w, id, "それで？")
++		if r2.contains("実は") or r2.contains("ここだけ") or r2.contains("本当は") or r2.contains("よかった"):
++			told = r2
++	check(not told.is_empty(), "a friend confides")
++	# Best friends: first name, glad to see them.
++	p.trust = 80
++	p.voice = "warm"; p.small_voice = "warm"
++	fresh(p)
++	var best := S.converse(w, id, "こんにちは")
++	check(best.begins_with("あ、%s。会いたかったよ" % me), "a best friend: " + best)
++	# Talk raises it a little a day; an insult lowers it a lot.
++	p.trust = 40
++	fresh(p)
++	for t in ["お仕事は何を？", "好きな食べ物は？", "休みの日は何してます？", "この辺は長いんですか？", "ご家族は？", "天気どう？", "ニュース見ました？", "最近寒くなりましたね", "趣味はありますか？", "お酒は飲みます？", "猫飼ってます？", "朝は早いんですか？"]:
++		S.converse(w, id, t)
++	check(int(p.trust) == 48, "chat raises it, at most 8 a day: %d" % int(p.trust))
++	S.converse(w, id, "バカじゃないの")
++	check(int(p.trust) == 40, "an insult costs 8: %d" % int(p.trust))
++	# The next day they remember what was talked about.
++	w.s.minute = int(w.s.minute) + 1440
++	var again := S.converse(w, id, "こんにちは")
++	check(again.contains("この前は"), "the next day, last time's talk: " + again)
++	check(A.stage(10) == "他人" and A.stage(20) == "顔見知り" and A.stage(40) == "知り合い" and A.stage(60) == "親しい" and A.stage(90) == "親友", "the stages")
++	for x in fails:
++		print("FAIL ", x)
++	print("talk affinity: %d failures" % fails.size())
++	quit(1 if fails.size() > 0 else 0)
+diff --git a/tests/test_talk_affinity149_40.gd.uid b/tests/test_talk_affinity149_40.gd.uid
+new file mode 100644
+index 0000000..819ed46
+--- /dev/null
++++ b/tests/test_talk_affinity149_40.gd.uid
+@@ -0,0 +1 @@
++uid://ciwmyutjmgy3w
 diff --git a/tests/test_talk_ledger149_40.gd b/tests/test_talk_ledger149_40.gd
 new file mode 100644
 index 0000000..74bcbee
