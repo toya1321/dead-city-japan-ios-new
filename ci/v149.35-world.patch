@@ -8905,6 +8905,52 @@ index 0000000..8192f56
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/alpha_rice.jpg.import b/assets/items/alpha_rice.jpg.import
+new file mode 100644
+index 0000000..b22e20b
+--- /dev/null
++++ b/assets/items/alpha_rice.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b4r71sd7fjuqx"
++path="res://.godot/imported/alpha_rice.jpg-27b4a1abc7f6e414deb75b1019353d2d.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/alpha_rice.jpg"
++dest_files=["res://.godot/imported/alpha_rice.jpg-27b4a1abc7f6e414deb75b1019353d2d.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/antibiotics.jpg.import b/assets/items/antibiotics.jpg.import
 new file mode 100644
 index 0000000..2e709d6
@@ -8925,6 +8971,98 @@ index 0000000..2e709d6
 +
 +source_file="res://assets/items/antibiotics.jpg"
 +dest_files=["res://.godot/imported/antibiotics.jpg-d9f7dadd900a16cec1cbf92ce7c7668d.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/axe.jpg.import b/assets/items/axe.jpg.import
+new file mode 100644
+index 0000000..b672c1b
+--- /dev/null
++++ b/assets/items/axe.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dge06ro3ddauv"
++path="res://.godot/imported/axe.jpg-01f72fb8877fad9205457b566c796cf9.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/axe.jpg"
++dest_files=["res://.godot/imported/axe.jpg-01f72fb8877fad9205457b566c796cf9.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/bar.jpg.import b/assets/items/bar.jpg.import
+new file mode 100644
+index 0000000..c127ecd
+--- /dev/null
++++ b/assets/items/bar.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://jgjl3kwcblia"
++path="res://.godot/imported/bar.jpg-0957c9356a308e55bbec5ba8f65664b2.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/bar.jpg"
++dest_files=["res://.godot/imported/bar.jpg-0957c9356a308e55bbec5ba8f65664b2.ctex"]
 +
 +[params]
 +
@@ -8997,6 +9135,52 @@ index 0000000..e01fbaf
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/baton.jpg.import b/assets/items/baton.jpg.import
+new file mode 100644
+index 0000000..3d1743f
+--- /dev/null
++++ b/assets/items/baton.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dnwhky03i52ot"
++path="res://.godot/imported/baton.jpg-a820cfd95e992fa4e42154f0cb2527fa.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/baton.jpg"
++dest_files=["res://.godot/imported/baton.jpg-a820cfd95e992fa4e42154f0cb2527fa.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/batteries_aa.jpg.import b/assets/items/batteries_aa.jpg.import
 new file mode 100644
 index 0000000..c5dab1e
@@ -9043,6 +9227,98 @@ index 0000000..c5dab1e
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/bicycle.jpg.import b/assets/items/bicycle.jpg.import
+new file mode 100644
+index 0000000..19e076d
+--- /dev/null
++++ b/assets/items/bicycle.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://ddcsvwqxdesqt"
++path="res://.godot/imported/bicycle.jpg-216baf19936677fbaac1d0ab408fe99f.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/bicycle.jpg"
++dest_files=["res://.godot/imported/bicycle.jpg-216baf19936677fbaac1d0ab408fe99f.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/biscuits.jpg.import b/assets/items/biscuits.jpg.import
+new file mode 100644
+index 0000000..1a56021
+--- /dev/null
++++ b/assets/items/biscuits.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b1cvtxfj0pqv4"
++path="res://.godot/imported/biscuits.jpg-8511e5f3a6b1b2484ec85d4e1a833117.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/biscuits.jpg"
++dest_files=["res://.godot/imported/biscuits.jpg-8511e5f3a6b1b2484ec85d4e1a833117.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/blanket.jpg.import b/assets/items/blanket.jpg.import
 new file mode 100644
 index 0000000..99163f6
@@ -9063,6 +9339,52 @@ index 0000000..99163f6
 +
 +source_file="res://assets/items/blanket.jpg"
 +dest_files=["res://.godot/imported/blanket.jpg-2ff9dd3fd986582c984f8c5770de20da.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/bolt_cutter.jpg.import b/assets/items/bolt_cutter.jpg.import
+new file mode 100644
+index 0000000..7d2921a
+--- /dev/null
++++ b/assets/items/bolt_cutter.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b4xfw8isx3ckt"
++path="res://.godot/imported/bolt_cutter.jpg-4c638850bc797616b5262552609f383a.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/bolt_cutter.jpg"
++dest_files=["res://.godot/imported/bolt_cutter.jpg-4c638850bc797616b5262552609f383a.ctex"]
 +
 +[params]
 +
@@ -9181,6 +9503,52 @@ index 0000000..01b3061
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/bottled_water.jpg.import b/assets/items/bottled_water.jpg.import
+new file mode 100644
+index 0000000..5569c08
+--- /dev/null
++++ b/assets/items/bottled_water.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://ywhendn532k6"
++path="res://.godot/imported/bottled_water.jpg-fb9f59cfa8210ca4efd44293f2cc0dc3.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/bottled_water.jpg"
++dest_files=["res://.godot/imported/bottled_water.jpg-fb9f59cfa8210ca4efd44293f2cc0dc3.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/box_cutter.jpg.import b/assets/items/box_cutter.jpg.import
 new file mode 100644
 index 0000000..359fed2
@@ -9227,6 +9595,52 @@ index 0000000..359fed2
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/branches.jpg.import b/assets/items/branches.jpg.import
+new file mode 100644
+index 0000000..36ba28a
+--- /dev/null
++++ b/assets/items/branches.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bdp004tnjng5t"
++path="res://.godot/imported/branches.jpg-38a5a068307b78f257ed6612f775826e.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/branches.jpg"
++dest_files=["res://.godot/imported/branches.jpg-38a5a068307b78f257ed6612f775826e.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/bread.jpg.import b/assets/items/bread.jpg.import
 new file mode 100644
 index 0000000..a9d8b62
@@ -9247,6 +9661,52 @@ index 0000000..a9d8b62
 +
 +source_file="res://assets/items/bread.jpg"
 +dest_files=["res://.godot/imported/bread.jpg-49431f6fb036e30e2a9aaaa47fd074fc.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/bricks.jpg.import b/assets/items/bricks.jpg.import
+new file mode 100644
+index 0000000..54b5b8a
+--- /dev/null
++++ b/assets/items/bricks.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dxotnqsgtapkv"
++path="res://.godot/imported/bricks.jpg-3c404f5e036bc759044fd3fab5974906.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/bricks.jpg"
++dest_files=["res://.godot/imported/bricks.jpg-3c404f5e036bc759044fd3fab5974906.ctex"]
 +
 +[params]
 +
@@ -9365,6 +9825,98 @@ index 0000000..9725736
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/candy.jpg.import b/assets/items/candy.jpg.import
+new file mode 100644
+index 0000000..1376f1a
+--- /dev/null
++++ b/assets/items/candy.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://2mst1l1ddbiu"
++path="res://.godot/imported/candy.jpg-66250d2bf285bdb55f7c0e9d868e1b18.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/candy.jpg"
++dest_files=["res://.godot/imported/candy.jpg-66250d2bf285bdb55f7c0e9d868e1b18.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/canned_chicken.jpg.import b/assets/items/canned_chicken.jpg.import
+new file mode 100644
+index 0000000..9ca7d21
+--- /dev/null
++++ b/assets/items/canned_chicken.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://8krf0wff864y"
++path="res://.godot/imported/canned_chicken.jpg-46fa599d3dda6cc91a3b7c0422978073.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/canned_chicken.jpg"
++dest_files=["res://.godot/imported/canned_chicken.jpg-46fa599d3dda6cc91a3b7c0422978073.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/canned_fish.jpg.import b/assets/items/canned_fish.jpg.import
 new file mode 100644
 index 0000000..8737ed8
@@ -9385,6 +9937,52 @@ index 0000000..8737ed8
 +
 +source_file="res://assets/items/canned_fish.jpg"
 +dest_files=["res://.godot/imported/canned_fish.jpg-12df7a709320a632afc266e81aa3d1b1.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/canned_fruit.jpg.import b/assets/items/canned_fruit.jpg.import
+new file mode 100644
+index 0000000..17d6330
+--- /dev/null
++++ b/assets/items/canned_fruit.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dsdmk4xr34cg6"
++path="res://.godot/imported/canned_fruit.jpg-ef123bbfb375e87d7ba71cbcd24dd054.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/canned_fruit.jpg"
++dest_files=["res://.godot/imported/canned_fruit.jpg-ef123bbfb375e87d7ba71cbcd24dd054.ctex"]
 +
 +[params]
 +
@@ -9595,6 +10193,144 @@ index 0000000..228659e
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/cooking_oil.jpg.import b/assets/items/cooking_oil.jpg.import
+new file mode 100644
+index 0000000..0407a31
+--- /dev/null
++++ b/assets/items/cooking_oil.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://vhnsixnpme8h"
++path="res://.godot/imported/cooking_oil.jpg-766e98c6bf7f5fedc590e7933801328f.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/cooking_oil.jpg"
++dest_files=["res://.godot/imported/cooking_oil.jpg-766e98c6bf7f5fedc590e7933801328f.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/corned_beef.jpg.import b/assets/items/corned_beef.jpg.import
+new file mode 100644
+index 0000000..3647532
+--- /dev/null
++++ b/assets/items/corned_beef.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://mhrd81x814yv"
++path="res://.godot/imported/corned_beef.jpg-0c0317f242f644e72c538fc8c9f61678.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/corned_beef.jpg"
++dest_files=["res://.godot/imported/corned_beef.jpg-0c0317f242f644e72c538fc8c9f61678.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/crackers.jpg.import b/assets/items/crackers.jpg.import
+new file mode 100644
+index 0000000..155879a
+--- /dev/null
++++ b/assets/items/crackers.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bfpkwxjc3bhj"
++path="res://.godot/imported/crackers.jpg-8859ec527bdc6bbaf0b053444455bf16.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/crackers.jpg"
++dest_files=["res://.godot/imported/crackers.jpg-8859ec527bdc6bbaf0b053444455bf16.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/crank_radio.jpg.import b/assets/items/crank_radio.jpg.import
 new file mode 100644
 index 0000000..0a5adc4
@@ -9687,6 +10423,52 @@ index 0000000..9508827
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/curtain.jpg.import b/assets/items/curtain.jpg.import
+new file mode 100644
+index 0000000..7dfe29e
+--- /dev/null
++++ b/assets/items/curtain.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cdp7ttp5gm5p1"
++path="res://.godot/imported/curtain.jpg-903b98ac97d0cb59556b5d64367ff97d.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/curtain.jpg"
++dest_files=["res://.godot/imported/curtain.jpg-903b98ac97d0cb59556b5d64367ff97d.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/disinfectant.jpg.import b/assets/items/disinfectant.jpg.import
 new file mode 100644
 index 0000000..1fa5d05
@@ -9733,6 +10515,52 @@ index 0000000..1fa5d05
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/dried_fruit.jpg.import b/assets/items/dried_fruit.jpg.import
+new file mode 100644
+index 0000000..585dfde
+--- /dev/null
++++ b/assets/items/dried_fruit.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cmno0cw2xw8x4"
++path="res://.godot/imported/dried_fruit.jpg-e45c4ca0f45d37f885f6847c5634b679.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/dried_fruit.jpg"
++dest_files=["res://.godot/imported/dried_fruit.jpg-e45c4ca0f45d37f885f6847c5634b679.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/duct_tape.jpg.import b/assets/items/duct_tape.jpg.import
 new file mode 100644
 index 0000000..f14b557
@@ -9753,6 +10581,98 @@ index 0000000..f14b557
 +
 +source_file="res://assets/items/duct_tape.jpg"
 +dest_files=["res://.godot/imported/duct_tape.jpg-1cf53e5002d11834c647d49604db93f2.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/eggs.jpg.import b/assets/items/eggs.jpg.import
+new file mode 100644
+index 0000000..55ad7b1
+--- /dev/null
++++ b/assets/items/eggs.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bpt6vg8mxh556"
++path="res://.godot/imported/eggs.jpg-78d76d3773830b3e32ca0d786876d76d.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/eggs.jpg"
++dest_files=["res://.godot/imported/eggs.jpg-78d76d3773830b3e32ca0d786876d76d.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/emergency_water.jpg.import b/assets/items/emergency_water.jpg.import
+new file mode 100644
+index 0000000..9376754
+--- /dev/null
++++ b/assets/items/emergency_water.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://rmvsg6gnp5tn"
++path="res://.godot/imported/emergency_water.jpg-6d7fa9e4076131e2f168d4f4e51ef427.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/emergency_water.jpg"
++dest_files=["res://.godot/imported/emergency_water.jpg-6d7fa9e4076131e2f168d4f4e51ef427.ctex"]
 +
 +[params]
 +
@@ -9963,6 +10883,52 @@ index 0000000..b758326
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/firecrackers.jpg.import b/assets/items/firecrackers.jpg.import
+new file mode 100644
+index 0000000..21c64cf
+--- /dev/null
++++ b/assets/items/firecrackers.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://d3pd4awp5w2x5"
++path="res://.godot/imported/firecrackers.jpg-ce6300b45a29a3cd452a1b8a131dd8f9.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/firecrackers.jpg"
++dest_files=["res://.godot/imported/firecrackers.jpg-ce6300b45a29a3cd452a1b8a131dd8f9.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/first_aid_kit.jpg.import b/assets/items/first_aid_kit.jpg.import
 new file mode 100644
 index 0000000..db35595
@@ -9983,6 +10949,98 @@ index 0000000..db35595
 +
 +source_file="res://assets/items/first_aid_kit.jpg"
 +dest_files=["res://.godot/imported/first_aid_kit.jpg-89cfd2bc2fdee9042bef9d05c0522cfb.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/fishing_rod.jpg.import b/assets/items/fishing_rod.jpg.import
+new file mode 100644
+index 0000000..7b35d34
+--- /dev/null
++++ b/assets/items/fishing_rod.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dv7j78j5qksq4"
++path="res://.godot/imported/fishing_rod.jpg-cd5d11b1f2e5d64596403da5b929d67e.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/fishing_rod.jpg"
++dest_files=["res://.godot/imported/fishing_rod.jpg-cd5d11b1f2e5d64596403da5b929d67e.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/flare.jpg.import b/assets/items/flare.jpg.import
+new file mode 100644
+index 0000000..de31292
+--- /dev/null
++++ b/assets/items/flare.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cuj3ellpl7e3q"
++path="res://.godot/imported/flare.jpg-d1aa04b5f24c41a23333c495ea3228d5.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/flare.jpg"
++dest_files=["res://.godot/imported/flare.jpg-d1aa04b5f24c41a23333c495ea3228d5.ctex"]
 +
 +[params]
 +
@@ -10055,6 +11113,98 @@ index 0000000..24d1612
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/flour.jpg.import b/assets/items/flour.jpg.import
+new file mode 100644
+index 0000000..1b20e0d
+--- /dev/null
++++ b/assets/items/flour.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cntc33fxeblr7"
++path="res://.godot/imported/flour.jpg-1b214a9db58171060e091f586e24639d.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/flour.jpg"
++dest_files=["res://.godot/imported/flour.jpg-1b214a9db58171060e091f586e24639d.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/frozen_food.jpg.import b/assets/items/frozen_food.jpg.import
+new file mode 100644
+index 0000000..b08edf3
+--- /dev/null
++++ b/assets/items/frozen_food.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cx484g5yxw66s"
++path="res://.godot/imported/frozen_food.jpg-331ad61933d093c59c9baa99b6f008a5.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/frozen_food.jpg"
++dest_files=["res://.godot/imported/frozen_food.jpg-331ad61933d093c59c9baa99b6f008a5.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/gas_heater.jpg.import b/assets/items/gas_heater.jpg.import
 new file mode 100644
 index 0000000..06194e9
@@ -10075,6 +11225,98 @@ index 0000000..06194e9
 +
 +source_file="res://assets/items/gas_heater.jpg"
 +dest_files=["res://.godot/imported/gas_heater.jpg-def635764a88af725f361c1802ed2e3f.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/gasoline.jpg.import b/assets/items/gasoline.jpg.import
+new file mode 100644
+index 0000000..5ad13de
+--- /dev/null
++++ b/assets/items/gasoline.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dks1kedbxif68"
++path="res://.godot/imported/gasoline.jpg-5fc7f55e37dbae06f9d9ce8b72b90f3d.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/gasoline.jpg"
++dest_files=["res://.godot/imported/gasoline.jpg-5fc7f55e37dbae06f9d9ce8b72b90f3d.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/gloves.jpg.import b/assets/items/gloves.jpg.import
+new file mode 100644
+index 0000000..66b2ecb
+--- /dev/null
++++ b/assets/items/gloves.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://5lyanp8qxlhr"
++path="res://.godot/imported/gloves.jpg-62decb08fb9a4edf435bc0ff9187798b.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/gloves.jpg"
++dest_files=["res://.godot/imported/gloves.jpg-62decb08fb9a4edf435bc0ff9187798b.ctex"]
 +
 +[params]
 +
@@ -10239,6 +11481,144 @@ index 0000000..cdbbf50
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/helmet.jpg.import b/assets/items/helmet.jpg.import
+new file mode 100644
+index 0000000..a9cf00c
+--- /dev/null
++++ b/assets/items/helmet.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://ck228oma6f0pj"
++path="res://.godot/imported/helmet.jpg-8a43e3c72e85150eac993ec7a149db7a.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/helmet.jpg"
++dest_files=["res://.godot/imported/helmet.jpg-8a43e3c72e85150eac993ec7a149db7a.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/instant_noodle.jpg.import b/assets/items/instant_noodle.jpg.import
+new file mode 100644
+index 0000000..f7028bd
+--- /dev/null
++++ b/assets/items/instant_noodle.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bwj5oeijw6a40"
++path="res://.godot/imported/instant_noodle.jpg-53d4715626c35ea5ac6155a978eebb73.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/instant_noodle.jpg"
++dest_files=["res://.godot/imported/instant_noodle.jpg-53d4715626c35ea5ac6155a978eebb73.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/jelly_drink.jpg.import b/assets/items/jelly_drink.jpg.import
+new file mode 100644
+index 0000000..61746be
+--- /dev/null
++++ b/assets/items/jelly_drink.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dyyofevgq7g47"
++path="res://.godot/imported/jelly_drink.jpg-0a6615e08c1cd9e3de8391fe9d609e5f.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/jelly_drink.jpg"
++dest_files=["res://.godot/imported/jelly_drink.jpg-0a6615e08c1cd9e3de8391fe9d609e5f.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/knife.jpg.import b/assets/items/knife.jpg.import
 new file mode 100644
 index 0000000..ab62f58
@@ -10351,6 +11731,98 @@ index 0000000..89ee3eb
 +
 +source_file="res://assets/items/lighter.jpg"
 +dest_files=["res://.godot/imported/lighter.jpg-e0b51dc1569326a69ad6f6cda342489d.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/loudspeaker.jpg.import b/assets/items/loudspeaker.jpg.import
+new file mode 100644
+index 0000000..ba11d2e
+--- /dev/null
++++ b/assets/items/loudspeaker.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cpcqaxxulsjde"
++path="res://.godot/imported/loudspeaker.jpg-50075c0fca9f0320769817700d95cd14.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/loudspeaker.jpg"
++dest_files=["res://.godot/imported/loudspeaker.jpg-50075c0fca9f0320769817700d95cd14.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/magnifier.jpg.import b/assets/items/magnifier.jpg.import
+new file mode 100644
+index 0000000..54dcea6
+--- /dev/null
++++ b/assets/items/magnifier.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://d12oc15gxkekp"
++path="res://.godot/imported/magnifier.jpg-2d9ea2475dec68ef485c5ba7484db407.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/magnifier.jpg"
++dest_files=["res://.godot/imported/magnifier.jpg-2d9ea2475dec68ef485c5ba7484db407.ctex"]
 +
 +[params]
 +
@@ -10515,6 +11987,98 @@ index 0000000..6269a6e
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/miso.jpg.import b/assets/items/miso.jpg.import
+new file mode 100644
+index 0000000..36dfabf
+--- /dev/null
++++ b/assets/items/miso.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dbnno5d7is6fj"
++path="res://.godot/imported/miso.jpg-d61bdf037fe809724a4455ceede35e4d.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/miso.jpg"
++dest_files=["res://.godot/imported/miso.jpg-d61bdf037fe809724a4455ceede35e4d.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/mochi.jpg.import b/assets/items/mochi.jpg.import
+new file mode 100644
+index 0000000..e865edf
+--- /dev/null
++++ b/assets/items/mochi.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dtngxl1jotwgn"
++path="res://.godot/imported/mochi.jpg-c83648f9136f08e8753d9a4e206be1a1.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/mochi.jpg"
++dest_files=["res://.godot/imported/mochi.jpg-c83648f9136f08e8753d9a4e206be1a1.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/nailbat.jpg.import b/assets/items/nailbat.jpg.import
 new file mode 100644
 index 0000000..2671029
@@ -10581,6 +12145,144 @@ index 0000000..449bfb0
 +
 +source_file="res://assets/items/nails.jpg"
 +dest_files=["res://.godot/imported/nails.jpg-3217dc9e5aec8b3fe093a6209a388f29.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/nori.jpg.import b/assets/items/nori.jpg.import
+new file mode 100644
+index 0000000..8892c25
+--- /dev/null
++++ b/assets/items/nori.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://sm6tvmch6q18"
++path="res://.godot/imported/nori.jpg-95009687a1f3e9ee43e3df63a7a43706.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/nori.jpg"
++dest_files=["res://.godot/imported/nori.jpg-95009687a1f3e9ee43e3df63a7a43706.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/nuts.jpg.import b/assets/items/nuts.jpg.import
+new file mode 100644
+index 0000000..c1dc935
+--- /dev/null
++++ b/assets/items/nuts.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://drgd6syi1qdo4"
++path="res://.godot/imported/nuts.jpg-22d346056306e265dfecb6fefc8db0ec.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/nuts.jpg"
++dest_files=["res://.godot/imported/nuts.jpg-22d346056306e265dfecb6fefc8db0ec.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/ors.jpg.import b/assets/items/ors.jpg.import
+new file mode 100644
+index 0000000..9cd4bad
+--- /dev/null
++++ b/assets/items/ors.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cwu6exssvwke0"
++path="res://.godot/imported/ors.jpg-18e5fa7422599c1fd11852d51d72201f.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/ors.jpg"
++dest_files=["res://.godot/imported/ors.jpg-18e5fa7422599c1fd11852d51d72201f.ctex"]
 +
 +[params]
 +
@@ -10699,6 +12401,52 @@ index 0000000..ce30ee7
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/pasta_sauce.jpg.import b/assets/items/pasta_sauce.jpg.import
+new file mode 100644
+index 0000000..4218e17
+--- /dev/null
++++ b/assets/items/pasta_sauce.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dlma3ui0xoe2y"
++path="res://.godot/imported/pasta_sauce.jpg-222c75d85038c2ebc289278d59f99129.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/pasta_sauce.jpg"
++dest_files=["res://.godot/imported/pasta_sauce.jpg-222c75d85038c2ebc289278d59f99129.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/phone.jpg.import b/assets/items/phone.jpg.import
 new file mode 100644
 index 0000000..34e65a8
@@ -10719,6 +12467,52 @@ index 0000000..34e65a8
 +
 +source_file="res://assets/items/phone.jpg"
 +dest_files=["res://.godot/imported/phone.jpg-3de43b7595a14733ee1daddfbbd76417.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/pipe.jpg.import b/assets/items/pipe.jpg.import
+new file mode 100644
+index 0000000..ba7698b
+--- /dev/null
++++ b/assets/items/pipe.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://0n415so0oc0i"
++path="res://.godot/imported/pipe.jpg-6c9b5d6673197792c00dc5ecbc90ad02.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/pipe.jpg"
++dest_files=["res://.godot/imported/pipe.jpg-6c9b5d6673197792c00dc5ecbc90ad02.ctex"]
 +
 +[params]
 +
@@ -10883,6 +12677,52 @@ index 0000000..f156a88
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/powdered_milk.jpg.import b/assets/items/powdered_milk.jpg.import
+new file mode 100644
+index 0000000..e878786
+--- /dev/null
++++ b/assets/items/powdered_milk.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://i86p83qy6f8a"
++path="res://.godot/imported/powdered_milk.jpg-43dad424b4b75ab7ac1e7703a561a009.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/powdered_milk.jpg"
++dest_files=["res://.godot/imported/powdered_milk.jpg-43dad424b4b75ab7ac1e7703a561a009.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/power_bank.jpg.import b/assets/items/power_bank.jpg.import
 new file mode 100644
 index 0000000..bb65923
@@ -10995,6 +12835,52 @@ index 0000000..b52338a
 +
 +source_file="res://assets/items/retort_curry.jpg"
 +dest_files=["res://.godot/imported/retort_curry.jpg-4d94906b593d30cc8236d906a62f1c15.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/retort_porridge.jpg.import b/assets/items/retort_porridge.jpg.import
+new file mode 100644
+index 0000000..65c8d9c
+--- /dev/null
++++ b/assets/items/retort_porridge.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://brufv8ok2asb8"
++path="res://.godot/imported/retort_porridge.jpg-21a44b3589ba6899a1d0e4a72e90e126.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/retort_porridge.jpg"
++dest_files=["res://.godot/imported/retort_porridge.jpg-21a44b3589ba6899a1d0e4a72e90e126.ctex"]
 +
 +[params]
 +
@@ -11205,6 +13091,98 @@ index 0000000..0b81a8d
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/salt.jpg.import b/assets/items/salt.jpg.import
+new file mode 100644
+index 0000000..19c8681
+--- /dev/null
++++ b/assets/items/salt.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://0tf1fl6b3qah"
++path="res://.godot/imported/salt.jpg-cd097eed919905b72333f32571153ab5.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/salt.jpg"
++dest_files=["res://.godot/imported/salt.jpg-cd097eed919905b72333f32571153ab5.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/sasumata.jpg.import b/assets/items/sasumata.jpg.import
+new file mode 100644
+index 0000000..9707524
+--- /dev/null
++++ b/assets/items/sasumata.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://csif1qtohx6b5"
++path="res://.godot/imported/sasumata.jpg-60e279aa4859f68ac619eec2a36d8397.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/sasumata.jpg"
++dest_files=["res://.godot/imported/sasumata.jpg-60e279aa4859f68ac619eec2a36d8397.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/saw.jpg.import b/assets/items/saw.jpg.import
 new file mode 100644
 index 0000000..0cd6ffd
@@ -11297,6 +13275,52 @@ index 0000000..494b8df
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/sewing_kit.jpg.import b/assets/items/sewing_kit.jpg.import
+new file mode 100644
+index 0000000..9dde83b
+--- /dev/null
++++ b/assets/items/sewing_kit.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c5wj56hom88t0"
++path="res://.godot/imported/sewing_kit.jpg-e7d735d69b112e75c8b58082e6157b39.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/sewing_kit.jpg"
++dest_files=["res://.godot/imported/sewing_kit.jpg-e7d735d69b112e75c8b58082e6157b39.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/sheet.jpg.import b/assets/items/sheet.jpg.import
 new file mode 100644
 index 0000000..eec92ad
@@ -11317,6 +13341,52 @@ index 0000000..eec92ad
 +
 +source_file="res://assets/items/sheet.jpg"
 +dest_files=["res://.godot/imported/sheet.jpg-2fec35c76b4dcf0c34d5c3ef5751cb3d.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/siphon_pump.jpg.import b/assets/items/siphon_pump.jpg.import
+new file mode 100644
+index 0000000..edec7d2
+--- /dev/null
++++ b/assets/items/siphon_pump.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://ch5veewnkehg5"
++path="res://.godot/imported/siphon_pump.jpg-576bd4929e1f02058bfd10817a70a4fc.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/siphon_pump.jpg"
++dest_files=["res://.godot/imported/siphon_pump.jpg-576bd4929e1f02058bfd10817a70a4fc.ctex"]
 +
 +[params]
 +
@@ -11389,6 +13459,190 @@ index 0000000..7fb768c
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/solar_lantern.jpg.import b/assets/items/solar_lantern.jpg.import
+new file mode 100644
+index 0000000..13b7930
+--- /dev/null
++++ b/assets/items/solar_lantern.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://be7wmr8ls0pup"
++path="res://.godot/imported/solar_lantern.jpg-490dea2709ce38263059d6c4627e2266.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/solar_lantern.jpg"
++dest_files=["res://.godot/imported/solar_lantern.jpg-490dea2709ce38263059d6c4627e2266.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/soy_sauce.jpg.import b/assets/items/soy_sauce.jpg.import
+new file mode 100644
+index 0000000..0996f42
+--- /dev/null
++++ b/assets/items/soy_sauce.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bbi6j1llwl4dh"
++path="res://.godot/imported/soy_sauce.jpg-44928abcb99bf5e74e708f0b24da7181.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/soy_sauce.jpg"
++dest_files=["res://.godot/imported/soy_sauce.jpg-44928abcb99bf5e74e708f0b24da7181.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/sports_drink.jpg.import b/assets/items/sports_drink.jpg.import
+new file mode 100644
+index 0000000..57e2053
+--- /dev/null
++++ b/assets/items/sports_drink.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://duq8m1a6qcq2h"
++path="res://.godot/imported/sports_drink.jpg-dac12994f3e695c7f79f66a649f6e452.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/sports_drink.jpg"
++dest_files=["res://.godot/imported/sports_drink.jpg-dac12994f3e695c7f79f66a649f6e452.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/stones.jpg.import b/assets/items/stones.jpg.import
+new file mode 100644
+index 0000000..bc7a56b
+--- /dev/null
++++ b/assets/items/stones.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://beidvdm577lfi"
++path="res://.godot/imported/stones.jpg-2906ec0f18cd6a22557de144715690e3.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/stones.jpg"
++dest_files=["res://.godot/imported/stones.jpg-2906ec0f18cd6a22557de144715690e3.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/string.jpg.import b/assets/items/string.jpg.import
 new file mode 100644
 index 0000000..d967111
@@ -11409,6 +13663,98 @@ index 0000000..d967111
 +
 +source_file="res://assets/items/string.jpg"
 +dest_files=["res://.godot/imported/string.jpg-43d5409b4927956d691e345ac2b0a25f.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/sugar.jpg.import b/assets/items/sugar.jpg.import
+new file mode 100644
+index 0000000..68df7c1
+--- /dev/null
++++ b/assets/items/sugar.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bmlptoaxo5uvp"
++path="res://.godot/imported/sugar.jpg-4222805db860c5410dd83570ae488ba2.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/sugar.jpg"
++dest_files=["res://.godot/imported/sugar.jpg-4222805db860c5410dd83570ae488ba2.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/suture_kit.jpg.import b/assets/items/suture_kit.jpg.import
+new file mode 100644
+index 0000000..044b5cd
+--- /dev/null
++++ b/assets/items/suture_kit.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://7p6yeeeif1o"
++path="res://.godot/imported/suture_kit.jpg-060e9b2080db1a99f63249ad1a5d187c.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/suture_kit.jpg"
++dest_files=["res://.godot/imported/suture_kit.jpg-060e9b2080db1a99f63249ad1a5d187c.ctex"]
 +
 +[params]
 +
@@ -11619,6 +13965,98 @@ index 0000000..aa6be0e
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/umeboshi.jpg.import b/assets/items/umeboshi.jpg.import
+new file mode 100644
+index 0000000..4c8ea02
+--- /dev/null
++++ b/assets/items/umeboshi.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bog3q0siwyucu"
++path="res://.godot/imported/umeboshi.jpg-c36bb41280c8e0a1b791c56812f23380.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/umeboshi.jpg"
++dest_files=["res://.godot/imported/umeboshi.jpg-c36bb41280c8e0a1b791c56812f23380.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/vegetables.jpg.import b/assets/items/vegetables.jpg.import
+new file mode 100644
+index 0000000..2827e39
+--- /dev/null
++++ b/assets/items/vegetables.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://ck63v0e0cq8ef"
++path="res://.godot/imported/vegetables.jpg-309d5482df8b159ce8f621969ff6ea6f.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/vegetables.jpg"
++dest_files=["res://.godot/imported/vegetables.jpg-309d5482df8b159ce8f621969ff6ea6f.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/water_tank.jpg.import b/assets/items/water_tank.jpg.import
 new file mode 100644
 index 0000000..b3f99bd
@@ -11731,6 +14169,52 @@ index 0000000..52f27cb
 +
 +source_file="res://assets/items/whistle.jpg"
 +dest_files=["res://.godot/imported/whistle.jpg-677027fd5e0301239cf3b074a21179a6.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/wild_greens.jpg.import b/assets/items/wild_greens.jpg.import
+new file mode 100644
+index 0000000..7bc9f68
+--- /dev/null
++++ b/assets/items/wild_greens.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b8pnc2wvff2hr"
++path="res://.godot/imported/wild_greens.jpg-d8b4bf155f0aa0084c692d76c52b4b0b.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/wild_greens.jpg"
++dest_files=["res://.godot/imported/wild_greens.jpg-d8b4bf155f0aa0084c692d76c52b4b0b.ctex"]
 +
 +[params]
 +
@@ -112368,7 +114852,7 @@ index 971fbda..8bf3cc0 100644
  	result[0].body=str(result[0].body).replace("この家で、一人で暮らしている。",household)
 diff --git a/scripts/item_actions.gd b/scripts/item_actions.gd
 new file mode 100644
-index 0000000..ada581c
+index 0000000..a9e55fa
 --- /dev/null
 +++ b/scripts/item_actions.gd
 @@ -0,0 +1,1577 @@
@@ -113013,7 +115497,7 @@ index 0000000..ada581c
 +## Water it takes to make (L per people-day eaten).
 +const NEEDS_WATER := {"cup_noodle": 1.0, "instant_noodle": 1.4, "pasta": 1.0, "rice": 0.8, "alpha_rice": 0.45, "instant_soup": 1.5, "powdered_milk": 0.5, "dried_noodles": 1.0, "dried_shiitake": 1.0, "offering_rice": 0.8}
 +## Litres in one of each drink.
-+const DRINK := {"bottled_tea": 0.5, "sports_drink": 0.5, "ors": 0.5, "canned_coffee": 0.19, "beer": 0.35, "sake": 0.18,
++const DRINK := {"bottled_water": 0.5, "bottled_tea": 0.5, "sports_drink": 0.5, "ors": 0.5, "canned_coffee": 0.19, "beer": 0.35, "sake": 0.18,
 +	"jelly_drink": 0.18, "vending_drink": 0.5, "emergency_water": 2.0, "shrine_sake": 0.1}
 +
 +## What can heat food or water here: [label, fuel id or "", fuel used] or [] (none).
@@ -113958,10 +116442,10 @@ index 0000000..770bf84
 +uid://bviuttqb85ueb
 diff --git a/scripts/item_catalog.gd b/scripts/item_catalog.gd
 new file mode 100644
-index 0000000..c52d16e
+index 0000000..6b0489a
 --- /dev/null
 +++ b/scripts/item_catalog.gd
-@@ -0,0 +1,480 @@
+@@ -0,0 +1,481 @@
 +extends RefCounted
 +## v149.39: every item, what it is (tags), what it weighs and where it turns up.
 +## Generated from tools/items_source.py by tools/build_items.py — edit there.
@@ -114007,7 +116491,8 @@ index 0000000..c52d16e
 +	"frozen_food": {"name": "冷凍食品", "cat": "食べ物", "tags": ["edible", "needs_heat"], "unit": "袋", "kg": 0.4, "found": ["台所", "スーパー"], "price": 400, "aliases": ["冷凍の", "冷食"]},
 +	"vegetables": {"name": "野菜", "cat": "食べ物", "tags": ["edible", "needs_heat"], "unit": "袋", "kg": 1.0, "found": ["台所", "食品店", "スーパー"], "price": 400, "aliases": ["白菜", "大根", "キャベツ"]},
 +	"harvest": {"name": "収穫した野菜", "cat": "食べ物", "tags": ["edible"], "unit": "人日", "kg": 0.5, "found": [], "price": 0, "aliases": ["収穫", "採れた野菜"]},
-+	"water": {"name": "水", "cat": "飲み物", "tags": ["drink"], "unit": "L", "kg": 1.0, "found": ["台所", "押し入れ", "食品店", "コンビニ", "スーパー"], "price": 100, "aliases": ["飲み水", "ペットボトルの水"]},
++	"water": {"name": "水", "cat": "飲み物", "tags": ["drink"], "unit": "L", "kg": 1.0, "found": ["台所", "押し入れ", "食品店", "コンビニ", "スーパー"], "price": 100, "aliases": ["飲み水"]},
++	"bottled_water": {"name": "天然水（500ml）", "cat": "飲み物", "tags": ["drink"], "unit": "本", "kg": 0.5, "found": ["台所", "居間", "コンビニ", "スーパー", "自販機"], "price": 110, "aliases": ["天然水", "ペットボトルの水", "水のペットボトル", "ミネラルウォーター"]},
 +	"rain_water": {"name": "雨水", "cat": "飲み物", "tags": [], "unit": "L", "kg": 1.0, "found": [], "price": 0, "aliases": []},
 +	"bottled_tea": {"name": "ペットボトルのお茶", "cat": "飲み物", "tags": ["drink"], "unit": "本", "kg": 0.5, "found": ["台所", "コンビニ", "スーパー"], "price": 150, "aliases": ["お茶", "緑茶"]},
 +	"sports_drink": {"name": "スポーツドリンク", "cat": "飲み物", "tags": ["drink", "medicine"], "unit": "本", "kg": 0.5, "found": ["コンビニ", "スーパー", "薬局"], "price": 150, "aliases": ["ポカリ", "アクエリ", "スポドリ"]},
@@ -131631,601 +134116,604 @@ index 54f2002..dd3551e 100644
  			mate_hit = true
 diff --git a/tools/__pycache__/items_source.cpython-313.pyc b/tools/__pycache__/items_source.cpython-313.pyc
 new file mode 100644
-index 0000000000000000000000000000000000000000..cc36f251f072cda68222b8761a9a10b474c5659a
+index 0000000000000000000000000000000000000000..a3a144594fff8a017ec63aa7c7bf3867cf796d7a
 GIT binary patch
-literal 70868
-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
+literal 71111
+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
+E1+1T=KL7v#
 
 literal 0
 HcmV?d00001
@@ -132415,10 +134903,10 @@ index 0000000..982f294
 +print("topics", len(rows), "categories", len(cats))
 diff --git a/tools/items_source.py b/tools/items_source.py
 new file mode 100644
-index 0000000..16cfc87
+index 0000000..89cffbd
 --- /dev/null
 +++ b/tools/items_source.py
-@@ -0,0 +1,516 @@
+@@ -0,0 +1,517 @@
 +# -*- coding: utf-8 -*-
 +"""The item ledger (v149.39). One row per item; tools/build_items.py turns it
 +into scripts/item_catalog.gd (the game's data) and docs/ITEM_ICON_PROMPTS.md
@@ -132489,7 +134977,8 @@ index 0000000..16cfc87
 +("vegetables", "野菜", "食べ物", "edible needs_heat", "袋", 1.0, "台所,食品店,スーパー", 400, "白菜/大根/キャベツ", "B", "キャベツ半玉、大根、にんじんがひとまとめになったもの。"),
 +("harvest", "収穫した野菜", "食べ物", "edible", "人日", 0.5, "", 0, "収穫/採れた野菜", "A", "（既存）"),
 +# ---------------------------------------------------------------- 飲み物
-+("water", "水", "飲み物", "drink", "L", 1.0, "台所,押し入れ,食品店,コンビニ,スーパー", 100, "飲み水/ペットボトルの水", "A", "（既存）"),
++("water", "水", "飲み物", "drink", "L", 1.0, "台所,押し入れ,食品店,コンビニ,スーパー", 100, "飲み水", "A", "（既存）"),
++("bottled_water", "天然水（500ml）", "飲み物", "drink", "本", 0.5, "台所,居間,コンビニ,スーパー,自販機", 110, "天然水/ペットボトルの水/水のペットボトル/ミネラルウォーター", "A", "500mlの天然水のペットボトル1本。"),
 +("rain_water", "雨水", "飲み物", "", "L", 1.0, "", 0, "", "B", "（表示のみ・アイコンは水を使う）"),
 +("bottled_tea", "ペットボトルのお茶", "飲み物", "drink", "本", 0.5, "台所,コンビニ,スーパー", 150, "お茶/緑茶", "A", "緑茶の500mlペットボトル1本（ラベルは無地の緑）。"),
 +("sports_drink", "スポーツドリンク", "飲み物", "drink medicine", "本", 0.5, "コンビニ,スーパー,薬局", 150, "ポカリ/アクエリ/スポドリ", "B", "青と白の500mlペットボトル1本（文字なし）。"),
