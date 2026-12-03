@@ -9227,6 +9227,98 @@ index 0000000..c5dab1e
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/batteries_d.jpg.import b/assets/items/batteries_d.jpg.import
+new file mode 100644
+index 0000000..28a314d
+--- /dev/null
++++ b/assets/items/batteries_d.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cnhjes03qg3cw"
++path="res://.godot/imported/batteries_d.jpg-e7805c7d8571a557bec4b8f7f48d0ada.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/batteries_d.jpg"
++dest_files=["res://.godot/imported/batteries_d.jpg-e7805c7d8571a557bec4b8f7f48d0ada.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/beer.jpg.import b/assets/items/beer.jpg.import
+new file mode 100644
+index 0000000..af743b4
+--- /dev/null
++++ b/assets/items/beer.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b604us64doysq"
++path="res://.godot/imported/beer.jpg-315f93bea0b8889448eb5870efc8ad87.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/beer.jpg"
++dest_files=["res://.godot/imported/beer.jpg-315f93bea0b8889448eb5870efc8ad87.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/bicycle.jpg.import b/assets/items/bicycle.jpg.import
 new file mode 100644
 index 0000000..19e076d
@@ -9917,6 +10009,52 @@ index 0000000..9ca7d21
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/canned_coffee.jpg.import b/assets/items/canned_coffee.jpg.import
+new file mode 100644
+index 0000000..8328753
+--- /dev/null
++++ b/assets/items/canned_coffee.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://buri1aksn3bjn"
++path="res://.godot/imported/canned_coffee.jpg-70c10b3ca74e44265bcee7beab197008.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/canned_coffee.jpg"
++dest_files=["res://.godot/imported/canned_coffee.jpg-70c10b3ca74e44265bcee7beab197008.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/canned_fish.jpg.import b/assets/items/canned_fish.jpg.import
 new file mode 100644
 index 0000000..8737ed8
@@ -10121,6 +10259,98 @@ index 0000000..0aa871a
 +
 +source_file="res://assets/items/cassette_stove.jpg"
 +dest_files=["res://.godot/imported/cassette_stove.jpg-9aa4ede71ebca61df660e54680737279.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/chain.jpg.import b/assets/items/chain.jpg.import
+new file mode 100644
+index 0000000..2cf15cb
+--- /dev/null
++++ b/assets/items/chain.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c75ja3ojhyuia"
++path="res://.godot/imported/chain.jpg-23c7c1f6f742f7bc7290cf09a09f0adb.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/chain.jpg"
++dest_files=["res://.godot/imported/chain.jpg-23c7c1f6f742f7bc7290cf09a09f0adb.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/charcoal.jpg.import b/assets/items/charcoal.jpg.import
+new file mode 100644
+index 0000000..2e0b324
+--- /dev/null
++++ b/assets/items/charcoal.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://d60kakpge8i5"
++path="res://.godot/imported/charcoal.jpg-f5386f392404d70654385d3421e8d340.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/charcoal.jpg"
++dest_files=["res://.godot/imported/charcoal.jpg-f5386f392404d70654385d3421e8d340.ctex"]
 +
 +[params]
 +
@@ -10561,6 +10791,52 @@ index 0000000..585dfde
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/drill.jpg.import b/assets/items/drill.jpg.import
+new file mode 100644
+index 0000000..bc9c228
+--- /dev/null
++++ b/assets/items/drill.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bt4w53job7og8"
++path="res://.godot/imported/drill.jpg-3769185285e9a20ae6fa13e6fa66bd0b.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/drill.jpg"
++dest_files=["res://.godot/imported/drill.jpg-3769185285e9a20ae6fa13e6fa66bd0b.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/duct_tape.jpg.import b/assets/items/duct_tape.jpg.import
 new file mode 100644
 index 0000000..f14b557
@@ -10883,6 +11159,52 @@ index 0000000..b758326
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/fire_starter.jpg.import b/assets/items/fire_starter.jpg.import
+new file mode 100644
+index 0000000..b20dc7b
+--- /dev/null
++++ b/assets/items/fire_starter.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cigvkow8dqk4v"
++path="res://.godot/imported/fire_starter.jpg-712ada89568491fd050e06db540858a6.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/fire_starter.jpg"
++dest_files=["res://.godot/imported/fire_starter.jpg-712ada89568491fd050e06db540858a6.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/firecrackers.jpg.import b/assets/items/firecrackers.jpg.import
 new file mode 100644
 index 0000000..21c64cf
@@ -10903,6 +11225,52 @@ index 0000000..21c64cf
 +
 +source_file="res://assets/items/firecrackers.jpg"
 +dest_files=["res://.godot/imported/firecrackers.jpg-ce6300b45a29a3cd452a1b8a131dd8f9.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/firewood.jpg.import b/assets/items/firewood.jpg.import
+new file mode 100644
+index 0000000..61eadc3
+--- /dev/null
++++ b/assets/items/firewood.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://8o2gsk6xwa8"
++path="res://.godot/imported/firewood.jpg-f82ef6079a8eef26633ca1f87c634809.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/firewood.jpg"
++dest_files=["res://.godot/imported/firewood.jpg-f82ef6079a8eef26633ca1f87c634809.ctex"]
 +
 +[params]
 +
@@ -11297,6 +11665,52 @@ index 0000000..5ad13de
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/gauze.jpg.import b/assets/items/gauze.jpg.import
+new file mode 100644
+index 0000000..d4f553a
+--- /dev/null
++++ b/assets/items/gauze.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b760v32war8ad"
++path="res://.godot/imported/gauze.jpg-80c3bcc79994c65ef0855f5b536b6828.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/gauze.jpg"
++dest_files=["res://.godot/imported/gauze.jpg-80c3bcc79994c65ef0855f5b536b6828.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/gloves.jpg.import b/assets/items/gloves.jpg.import
 new file mode 100644
 index 0000000..66b2ecb
@@ -11317,6 +11731,98 @@ index 0000000..66b2ecb
 +
 +source_file="res://assets/items/gloves.jpg"
 +dest_files=["res://.godot/imported/gloves.jpg-62decb08fb9a4edf435bc0ff9187798b.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/glowstick.jpg.import b/assets/items/glowstick.jpg.import
+new file mode 100644
+index 0000000..bfbd47e
+--- /dev/null
++++ b/assets/items/glowstick.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bof0sbmwlq044"
++path="res://.godot/imported/glowstick.jpg-f07f604727de7fe89f08b1051840cb3f.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/glowstick.jpg"
++dest_files=["res://.godot/imported/glowstick.jpg-f07f604727de7fe89f08b1051840cb3f.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/glue.jpg.import b/assets/items/glue.jpg.import
+new file mode 100644
+index 0000000..6d3d158
+--- /dev/null
++++ b/assets/items/glue.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://doba1axor0g6a"
++path="res://.godot/imported/glue.jpg-1c3cc1176e8d543088b81397dd2ffe92.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/glue.jpg"
++dest_files=["res://.godot/imported/glue.jpg-1c3cc1176e8d543088b81397dd2ffe92.ctex"]
 +
 +[params]
 +
@@ -11481,6 +11987,52 @@ index 0000000..cdbbf50
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/headlamp.jpg.import b/assets/items/headlamp.jpg.import
+new file mode 100644
+index 0000000..74173a0
+--- /dev/null
++++ b/assets/items/headlamp.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bh287s5vw7t60"
++path="res://.godot/imported/headlamp.jpg-de31d6909c0ef7844469736f0edbc9b9.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/headlamp.jpg"
++dest_files=["res://.godot/imported/headlamp.jpg-de31d6909c0ef7844469736f0edbc9b9.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/helmet.jpg.import b/assets/items/helmet.jpg.import
 new file mode 100644
 index 0000000..a9cf00c
@@ -11501,6 +12053,98 @@ index 0000000..a9cf00c
 +
 +source_file="res://assets/items/helmet.jpg"
 +dest_files=["res://.godot/imported/helmet.jpg-8a43e3c72e85150eac993ec7a149db7a.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/hot_water_bottle.jpg.import b/assets/items/hot_water_bottle.jpg.import
+new file mode 100644
+index 0000000..5806259
+--- /dev/null
++++ b/assets/items/hot_water_bottle.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cswlqeeq6jjdq"
++path="res://.godot/imported/hot_water_bottle.jpg-6f1fceb0ea69eb6367bb051fd5ec0638.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/hot_water_bottle.jpg"
++dest_files=["res://.godot/imported/hot_water_bottle.jpg-6f1fceb0ea69eb6367bb051fd5ec0638.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/instant_coffee.jpg.import b/assets/items/instant_coffee.jpg.import
+new file mode 100644
+index 0000000..df0dc87
+--- /dev/null
++++ b/assets/items/instant_coffee.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bc63xwipw2mwx"
++path="res://.godot/imported/instant_coffee.jpg-bcff8e6194ba96cbf23ae82f81e6e0dc.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/instant_coffee.jpg"
++dest_files=["res://.godot/imported/instant_coffee.jpg-bcff8e6194ba96cbf23ae82f81e6e0dc.ctex"]
 +
 +[params]
 +
@@ -11593,6 +12237,98 @@ index 0000000..61746be
 +
 +source_file="res://assets/items/jelly_drink.jpg"
 +dest_files=["res://.godot/imported/jelly_drink.jpg-0a6615e08c1cd9e3de8391fe9d609e5f.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/kerosene.jpg.import b/assets/items/kerosene.jpg.import
+new file mode 100644
+index 0000000..e1751a8
+--- /dev/null
++++ b/assets/items/kerosene.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bub11hkcsmlxs"
++path="res://.godot/imported/kerosene.jpg-9df7cc2d66f578d414dc99a01f2d5a42.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/kerosene.jpg"
++dest_files=["res://.godot/imported/kerosene.jpg-9df7cc2d66f578d414dc99a01f2d5a42.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/kerosene_heater.jpg.import b/assets/items/kerosene_heater.jpg.import
+new file mode 100644
+index 0000000..ed656f6
+--- /dev/null
++++ b/assets/items/kerosene_heater.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bkfbskhpgh56k"
++path="res://.godot/imported/kerosene_heater.jpg-dea83413e8c4d0136707b70db2b9998f.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/kerosene_heater.jpg"
++dest_files=["res://.godot/imported/kerosene_heater.jpg-dea83413e8c4d0136707b70db2b9998f.ctex"]
 +
 +[params]
 +
@@ -12171,6 +12907,52 @@ index 0000000..449bfb0
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/newspaper.jpg.import b/assets/items/newspaper.jpg.import
+new file mode 100644
+index 0000000..c1f5eeb
+--- /dev/null
++++ b/assets/items/newspaper.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bk3t14rrf0mwv"
++path="res://.godot/imported/newspaper.jpg-8c1e02d19a5805586f808644de415358.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/newspaper.jpg"
++dest_files=["res://.godot/imported/newspaper.jpg-8c1e02d19a5805586f808644de415358.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/nori.jpg.import b/assets/items/nori.jpg.import
 new file mode 100644
 index 0000000..8892c25
@@ -12283,6 +13065,52 @@ index 0000000..9cd4bad
 +
 +source_file="res://assets/items/ors.jpg"
 +dest_files=["res://.godot/imported/ors.jpg-18e5fa7422599c1fd11852d51d72201f.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/padlock.jpg.import b/assets/items/padlock.jpg.import
+new file mode 100644
+index 0000000..b4f0ca7
+--- /dev/null
++++ b/assets/items/padlock.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c8hlsa232viot"
++path="res://.godot/imported/padlock.jpg-2478fa4dfc6607655b0598c253eb0acf.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/padlock.jpg"
++dest_files=["res://.godot/imported/padlock.jpg-2478fa4dfc6607655b0598c253eb0acf.ctex"]
 +
 +[params]
 +
@@ -12585,6 +13413,52 @@ index 0000000..ce00b6a
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/pliers.jpg.import b/assets/items/pliers.jpg.import
+new file mode 100644
+index 0000000..1f4f250
+--- /dev/null
++++ b/assets/items/pliers.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dhj64mhk32qm8"
++path="res://.godot/imported/pliers.jpg-21c7ee2568dc3cbf0a3980ffc2e91fe4.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/pliers.jpg"
++dest_files=["res://.godot/imported/pliers.jpg-21c7ee2568dc3cbf0a3980ffc2e91fe4.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/plywood.jpg.import b/assets/items/plywood.jpg.import
 new file mode 100644
 index 0000000..2e5cb93
@@ -12605,6 +13479,52 @@ index 0000000..2e5cb93
 +
 +source_file="res://assets/items/plywood.jpg"
 +dest_files=["res://.godot/imported/plywood.jpg-502774cf02e61ade8fe4327a037f8f08.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/pole.jpg.import b/assets/items/pole.jpg.import
+new file mode 100644
+index 0000000..17b33d8
+--- /dev/null
++++ b/assets/items/pole.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cejxa3esgu28n"
++path="res://.godot/imported/pole.jpg-fb32428a44354d13c5ff663527c3b3c0.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/pole.jpg"
++dest_files=["res://.godot/imported/pole.jpg-fb32428a44354d13c5ff663527c3b3c0.ctex"]
 +
 +[params]
 +
@@ -13091,6 +14011,52 @@ index 0000000..0b81a8d
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/sake.jpg.import b/assets/items/sake.jpg.import
+new file mode 100644
+index 0000000..46f104c
+--- /dev/null
++++ b/assets/items/sake.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c7o61tuleap8h"
++path="res://.godot/imported/sake.jpg-0a39a042914a636134faeb5f72fcf862.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/sake.jpg"
++dest_files=["res://.godot/imported/sake.jpg-0a39a042914a636134faeb5f72fcf862.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/salt.jpg.import b/assets/items/salt.jpg.import
 new file mode 100644
 index 0000000..19c8681
@@ -13229,6 +14195,52 @@ index 0000000..0cd6ffd
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/scissors.jpg.import b/assets/items/scissors.jpg.import
+new file mode 100644
+index 0000000..d082f2f
+--- /dev/null
++++ b/assets/items/scissors.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://lhu8ykichryk"
++path="res://.godot/imported/scissors.jpg-d0270fcba8c8e126c6cb4d52662e3e7f.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/scissors.jpg"
++dest_files=["res://.godot/imported/scissors.jpg-d0270fcba8c8e126c6cb4d52662e3e7f.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/screwdriver.jpg.import b/assets/items/screwdriver.jpg.import
 new file mode 100644
 index 0000000..494b8df
@@ -13249,6 +14261,52 @@ index 0000000..494b8df
 +
 +source_file="res://assets/items/screwdriver.jpg"
 +dest_files=["res://.godot/imported/screwdriver.jpg-b29d1435820f83483535d36fce56d085.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/screws.jpg.import b/assets/items/screws.jpg.import
+new file mode 100644
+index 0000000..79c205f
+--- /dev/null
++++ b/assets/items/screws.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://b7bn6gj77d124"
++path="res://.godot/imported/screws.jpg-37ce0d1f6978826d5f19c900a84e7afb.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/screws.jpg"
++dest_files=["res://.godot/imported/screws.jpg-37ce0d1f6978826d5f19c900a84e7afb.ctex"]
 +
 +[params]
 +
@@ -13341,6 +14399,52 @@ index 0000000..eec92ad
 +
 +source_file="res://assets/items/sheet.jpg"
 +dest_files=["res://.godot/imported/sheet.jpg-2fec35c76b4dcf0c34d5c3ef5751cb3d.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/shovel.jpg.import b/assets/items/shovel.jpg.import
+new file mode 100644
+index 0000000..9a9a116
+--- /dev/null
++++ b/assets/items/shovel.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://dnxq0nf6aeac3"
++path="res://.godot/imported/shovel.jpg-02143b3b89456f6a09481d0355737cf1.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/shovel.jpg"
++dest_files=["res://.godot/imported/shovel.jpg-02143b3b89456f6a09481d0355737cf1.ctex"]
 +
 +[params]
 +
@@ -13597,6 +14701,52 @@ index 0000000..57e2053
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/stepladder.jpg.import b/assets/items/stepladder.jpg.import
+new file mode 100644
+index 0000000..3e1fc66
+--- /dev/null
++++ b/assets/items/stepladder.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://but6f2ygti72c"
++path="res://.godot/imported/stepladder.jpg-dc1df9450fc558c69468b8f351ca4563.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/stepladder.jpg"
++dest_files=["res://.godot/imported/stepladder.jpg-dc1df9450fc558c69468b8f351ca4563.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/stones.jpg.import b/assets/items/stones.jpg.import
 new file mode 100644
 index 0000000..bc7a56b
@@ -13827,6 +14977,52 @@ index 0000000..ce666c7
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/tea_bags.jpg.import b/assets/items/tea_bags.jpg.import
+new file mode 100644
+index 0000000..2b91137
+--- /dev/null
++++ b/assets/items/tea_bags.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bxepflh44s80j"
++path="res://.godot/imported/tea_bags.jpg-9f815221ca7c20bff2c36c90228519c4.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/tea_bags.jpg"
++dest_files=["res://.godot/imported/tea_bags.jpg-9f815221ca7c20bff2c36c90228519c4.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/toilet_paper.jpg.import b/assets/items/toilet_paper.jpg.import
 new file mode 100644
 index 0000000..e9934d2
@@ -13847,6 +15043,98 @@ index 0000000..e9934d2
 +
 +source_file="res://assets/items/toilet_paper.jpg"
 +dest_files=["res://.godot/imported/toilet_paper.jpg-30d9fbbfb62cb762bdf81534175c1520.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/toolbox.jpg.import b/assets/items/toolbox.jpg.import
+new file mode 100644
+index 0000000..4164b8a
+--- /dev/null
++++ b/assets/items/toolbox.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://cayurodqla41c"
++path="res://.godot/imported/toolbox.jpg-908cebd75a5d54e183d4b835fef3faee.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/toolbox.jpg"
++dest_files=["res://.godot/imported/toolbox.jpg-908cebd75a5d54e183d4b835fef3faee.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/torch.jpg.import b/assets/items/torch.jpg.import
+new file mode 100644
+index 0000000..2e3c120
+--- /dev/null
++++ b/assets/items/torch.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://bmguggqav2p0g"
++path="res://.godot/imported/torch.jpg-c5fba0bdd81f4e0fdeaacc75da564020.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/torch.jpg"
++dest_files=["res://.godot/imported/torch.jpg-c5fba0bdd81f4e0fdeaacc75da564020.ctex"]
 +
 +[params]
 +
@@ -14241,6 +15529,52 @@ index 0000000..7bc9f68
 +process/hdr_clamp_exposure=false
 +process/size_limit=0
 +detect_3d/compress_to=1
+diff --git a/assets/items/wire.jpg.import b/assets/items/wire.jpg.import
+new file mode 100644
+index 0000000..2a98de1
+--- /dev/null
++++ b/assets/items/wire.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://c5ep22lgps1g3"
++path="res://.godot/imported/wire.jpg-6120511d30781cc72f716405bbb258ac.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/wire.jpg"
++dest_files=["res://.godot/imported/wire.jpg-6120511d30781cc72f716405bbb258ac.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
 diff --git a/assets/items/wooden_bat.jpg.import b/assets/items/wooden_bat.jpg.import
 new file mode 100644
 index 0000000..c6ebc0d
@@ -14261,6 +15595,98 @@ index 0000000..c6ebc0d
 +
 +source_file="res://assets/items/wooden_bat.jpg"
 +dest_files=["res://.godot/imported/wooden_bat.jpg-cf0737008a7d950ba2136325ce759dcf.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/wrench.jpg.import b/assets/items/wrench.jpg.import
+new file mode 100644
+index 0000000..30e0e8d
+--- /dev/null
++++ b/assets/items/wrench.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://byum1b6jfw8jg"
++path="res://.godot/imported/wrench.jpg-e75cc00b49fafe98e366b1862157f81f.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/wrench.jpg"
++dest_files=["res://.godot/imported/wrench.jpg-e75cc00b49fafe98e366b1862157f81f.ctex"]
++
++[params]
++
++compress/mode=1
++compress/high_quality=false
++compress/lossy_quality=0.8
++compress/uastc_level=0
++compress/rdo_quality_loss=0.0
++compress/hdr_compression=1
++compress/normal_map=0
++compress/channel_pack=0
++mipmaps/generate=false
++mipmaps/limit=-1
++roughness/mode=0
++roughness/src_normal=""
++process/channel_remap/red=0
++process/channel_remap/green=1
++process/channel_remap/blue=2
++process/channel_remap/alpha=3
++process/fix_alpha_border=true
++process/premult_alpha=false
++process/normal_map_invert_y=false
++process/hdr_as_srgb=false
++process/hdr_clamp_exposure=false
++process/size_limit=0
++detect_3d/compress_to=1
+diff --git a/assets/items/zip_ties.jpg.import b/assets/items/zip_ties.jpg.import
+new file mode 100644
+index 0000000..8fdc9ce
+--- /dev/null
++++ b/assets/items/zip_ties.jpg.import
+@@ -0,0 +1,40 @@
++[remap]
++
++importer="texture"
++type="CompressedTexture2D"
++uid="uid://f64hs7qmc0hi"
++path="res://.godot/imported/zip_ties.jpg-19fa76ce7ca163f1bb711f2ce216087d.ctex"
++metadata={
++"vram_texture": false
++}
++
++[deps]
++
++source_file="res://assets/items/zip_ties.jpg"
++dest_files=["res://.godot/imported/zip_ties.jpg-19fa76ce7ca163f1bb711f2ce216087d.ctex"]
 +
 +[params]
 +
@@ -108644,6 +110070,28 @@ index 24dd085..0283cb5 100644
  		if cmd.begins_with("#snap"):
  			await snap(g, cmd.split(" ")[1]); continue
  		if cmd.begins_with("#chip"):
+diff --git a/qa/real_npc_smoke.gd b/qa/real_npc_smoke.gd
+index f99f776..b07313c 100644
+--- a/qa/real_npc_smoke.gd
++++ b/qa/real_npc_smoke.gd
+@@ -64,7 +64,7 @@ func run() -> void:
+ 	game.world.s.minute = 550
+ 	game.local_model.backend = backend
+ 	game.local_model.load_timeout_ms = 180000
+-	game.npc_memory.record(0, 545, "movie", "ロッキー", "練習の積み重ねが印象に残った")
++	game.npc_memory.record(0, 545, "movie", "土曜日のリング", "練習の積み重ねが印象に残った")
+ 	game.npc_memory.record(0, 546, "preference", "古い怪獣映画", "が好き")
+ 	game.world.s.society = "disrupted"
+ 	game.world._household_hour()
+@@ -84,7 +84,7 @@ func run() -> void:
+ 		["なんか暇だね", "ai", ""],
+ 		["今夜は何時ごろ寝るの？", "contains_any", ["%d時" % game.world.HOUSEHOLD_SLEEP, "11時"]],
+ 		["好きな食べ物って何？", "contains_any", [food_word]],
+-		["最近なんか面白いことあった？", "contains_any", ["ロッキー"]],
++		["最近なんか面白いことあった？", "contains_any", ["土曜日のリング"]],
+ 		["俺の好み覚えてる？", "contains_any", ["古い怪獣映画"]],
+ 	]
+ 	var ai_lines := 0
 diff --git a/qa/rescue_audit.gd b/qa/rescue_audit.gd
 new file mode 100644
 index 0000000..6987ee2
@@ -114835,6 +116283,69 @@ index ed18075..3daf697 100644
  		"preference":
  			var entry: Dictionary = game.npc_memory.latest(id, "preference", now)
  			return "まだ、はっきり覚えてないな。" if entry.is_empty() else "前に、%s%sって言ってたね。" % [entry.subject, entry.detail]
+diff --git a/scripts/household_smalltalk.gd b/scripts/household_smalltalk.gd
+index 1176e82..a355e4f 100644
+--- a/scripts/household_smalltalk.gd
++++ b/scripts/household_smalltalk.gd
+@@ -17,35 +17,35 @@ const PENALTY_LINES = ["負けたから罰ゲーム", "負けたから罰ゲー
+ const TONGUE_TWISTER_OFFER = "負けちゃったからね。早口言葉くらいならやるよ。"
+ # Music genre, artist, song and listening habits share a saved preference index.
+ const MUSIC_DETAILS = [
+-	["ドビュッシーのピアノ曲が好き。", "ドビュッシーの『月の光』はどう？", "朝かな。起きてすぐは静かな音の方が落ち着くんだ。"],
+-	["エリック・クラプトンをよく聴くよ。", "エリック・クラプトンの『ティアーズ・イン・ヘヴン』はどう？", "夕方かな。ひと息ついたときに、ギターの音だけ聴いてると落ち着くんだ。"],
+-	["ビル・エヴァンスが好き。ピアノの音が心地いいんだ。", "ビル・エヴァンスの『ワルツ・フォー・デビイ』はどう？", "家でひと息つくときかな。読書しながら小さめの音で流すのが好き。"],
+-	["宇多田ヒカルをよく聴く。声と言葉の距離が近く感じるんだ。", "宇多田ヒカルの『First Love』はどう？ 声をじっくり聴ける曲だよ。", "帰り道かな。歩きながらだと歌詞がすっと入ってくる。"],
+-	["クイーンが好き。曲の途中で雰囲気が変わるのが楽しい。", "クイーンの『Don't Stop Me Now』。出かける前によく聴くよ。", "出かける準備をしてるとき。靴ひもを結ぶあたりでもう気分が上がる。"],
+-	["スティーヴィー・ワンダーをよく聴くよ。リズムに遊びがあるんだ。", "スティーヴィー・ワンダーの『Superstition』を勧めたいな。", "料理や片付けのとき。単調な作業でも手を動かしやすくなる。"],
+-	["坂本龍一をよく聴く。音の間まで気持ちいい。", "坂本龍一の『戦場のメリークリスマス』をよく聴くよ。", "夜に一人で考え事をするとき。歌詞がない方が考えを邪魔しないんだ。"],
+-	["サイモン＆ガーファンクルが好き。二人の声が重なるところがいい。", "サイモン＆ガーファンクルの『The Sound of Silence』はどう？", "雨の日に窓辺で。外の音と一緒に小さく流すのが好き。"],
++	["小早川澄のピアノ曲が好き。静かな曲が多いんだ。", "小早川澄の『窓辺の朝』はどう？", "朝かな。起きてすぐは静かな音の方が落ち着くんだ。"],
++	["ジョニー・ハートウェルをよく聴くよ。古いブルースのギター弾きなんだ。", "ジョニー・ハートウェルの『雨の日の手紙』はどう？", "夕方かな。ひと息ついたときに、ギターの音だけ聴いてると落ち着くんだ。"],
++	["ミラー・トリオが好き。ピアノの音が心地いいジャズなんだ。", "ミラー・トリオの『日曜日のワルツ』はどう？", "家でひと息つくときかな。読書しながら小さめの音で流すのが好き。"],
++	["深町ひかりをよく聴く。声と言葉の距離が近く感じるんだ。", "深町ひかりの『はじまりの雨』はどう？ 声をじっくり聴ける曲だよ。", "帰り道かな。歩きながらだと歌詞がすっと入ってくる。"],
++	["ザ・ランタンズが好き。曲の途中で雰囲気が変わるのが楽しい。", "ザ・ランタンズの『止まらない夜』。出かける前によく聴くよ。", "出かける準備をしてるとき。靴ひもを結ぶあたりでもう気分が上がる。"],
++	["マーカス・グレイをよく聴くよ。リズムに遊びがあるんだ。", "マーカス・グレイの『ステップ・ステップ』を勧めたいな。", "料理や片付けのとき。単調な作業でも手を動かしやすくなる。"],
++	["久遠周の曲をよく聴く。音の間まで気持ちいい。", "久遠周の『冬の駅』をよく聴くよ。歌のない曲なんだ。", "夜に一人で考え事をするとき。歌詞がない方が考えを邪魔しないんだ。"],
++	["ハーバー＆ウェルズが好き。二人の声が重なるところがいい。", "ハーバー＆ウェルズの『静かな街角』はどう？", "雨の日に窓辺で。外の音と一緒に小さく流すのが好き。"],
+ ]
+ const FILM_RECOMMENDATIONS = [
+-	"『リトル・フォレスト』が好き。食事を作る場面をゆっくり見ていたくなる。",
+-	"『ナイブズ・アウト』が好き。誰の話を信じるか考えながら見られる。",
+-	"『ホーム・アローン』が好き。何度見ても表情と間で笑っちゃう。",
+-	"『千と千尋の神隠し』が好き。湯屋の奥にまだ知らない部屋がありそうで。",
+-	"『バック・トゥ・ザ・フューチャー』が好き。時間の仕掛けと勢いがいいんだ。",
+-	"『スタンド・バイ・ミー』が好き。歩きながら交わす会話が妙に残るんだ。",
+-	"『ロッキー』が好き。試合より練習の場面を見返すことが多いよ。",
+-	"『リング』が好き。何も起きていない場面まで妙に落ち着かないんだ。",
++	"『山あいの台所』が好き。山の家で季節の料理を作るだけの話なのに、ゆっくり見ていたくなる。",
++	"『七通目の遺言状』が好き。屋敷に集まった親族の誰を信じるか、考えながら見られる。",
++	"『おるすばん大作戦』が好き。留守番の男の子が泥棒を罠で追い返す話で、何度見ても笑っちゃう。",
++	"『月見坂の湯けむり宿』が好き。山奥の不思議な宿の奥に、まだ知らない部屋がありそうで。",
++	"『十分前の僕へ』が好き。十分だけ過去に戻れる腕時計の話で、時間の仕掛けと勢いがいいんだ。",
++	"『線路の向こうの夏』が好き。少年たちが線路沿いを歩く旅で、交わす会話が妙に残るんだ。",
++	"『土曜日のリング』が好き。四十過ぎのボクサーの再起の話で、試合より練習の場面を見返すことが多いよ。",
++	"『三軒目の留守電』が好き。古い留守番電話に知らない声が残る話で、何も起きない場面まで落ち着かないんだ。",
+ ]
+ const FILM_MINUTES = [120, 130, 103, 125, 116, 89, 119, 96]
+ const FILM_REACTIONS = [
+-	"食事を作る場面、見てるだけで気持ちが落ち着いたな。",
++	"山の台所で料理を作る場面、見てるだけで気持ちが落ち着いたな。",
+ 	"見終わると、最初の方の台詞をもう一度聞きたくなるね。",
+-	"分かってるのに、やっぱりあの表情で笑っちゃった。",
+-	"湯屋の背景を見てると、まだ見落としたところがありそう。",
+-	"時間の仕掛けが最後につながっていくところ、やっぱり好きだな。",
+-	"歩きながら交わしてた会話が、なんだか残るね。",
+-	"試合もいいけど、やっぱり練習の場面が好きだな。",
+-	"静かな場面の方が、後からじわじわ思い出しそう。",
++	"罠に引っかかる泥棒の顔、分かってるのにやっぱり笑っちゃった。",
++	"宿の廊下の奥を見てると、まだ見落としたところがありそう。",
++	"十分前に戻る仕掛けが最後につながっていくところ、やっぱり好きだな。",
++	"線路沿いで交わしてた会話が、なんだか残るね。",
++	"試合もいいけど、やっぱり早朝の練習の場面が好きだな。",
++	"留守電の声が流れる静かな場面の方が、後からじわじわ思い出しそう。",
+ ]
+ const READINGS = {"林檎":"りんご", "猫":"ねこ", "犬":"いぬ", "象":"ぞう", "蛙":"かえる", "狐":"きつね", "桜":"さくら"}
+ const DISLIKED_FOODS = [
 diff --git a/scripts/intro.gd b/scripts/intro.gd
 index 971fbda..8bf3cc0 100644
 --- a/scripts/intro.gd
@@ -129923,6 +131434,46 @@ index 0000000..a0788b2
 +++ b/tests/test_hospital_rooms149_35.gd.uid
 @@ -0,0 +1 @@
 +uid://6on0qhklmjld
+diff --git a/tests/test_household_movie.gd b/tests/test_household_movie.gd
+index d6986d8..72cc0c8 100644
+--- a/tests/test_household_movie.gd
++++ b/tests/test_household_movie.gd
+@@ -35,18 +35,18 @@ func run() -> void:
+ 
+ 	setup(game, 550, "寝室")
+ 	await game._on_command("詩音、おすすめの映画ある？")
+-	check(game.log_entries[-1].contains("ホーム・アローン"), "NPC recommends its favorite film")
++	check(game.log_entries[-1].contains("おるすばん大作戦"), "NPC recommends its favorite film")
+ 	var start: int = game.world.s.minute
+ 	await game._on_command("それ一緒に観ない？")
+ 	check(game.location == "居間" and game.world.s.household_members[0].location == "居間", "both characters reach the television")
+ 	check(game.world.s.minute == start + Smalltalk.FILM_MINUTES[2] + 2, "clock includes film duration and both walks")
+-	check(game.log_entries[-1].contains("観終わった") and game.log_entries[-1].contains("ホーム・アローン") and game.log_entries[-1].contains("笑っちゃった"), "completion names the film and includes the NPC reaction")
++	check(game.log_entries[-1].contains("観終わった") and game.log_entries[-1].contains("おるすばん大作戦") and game.log_entries[-1].contains("笑っちゃった"), "completion names the film and includes the NPC reaction")
+ 	check(game._save() == "保存した。" and game._load() == "保存データを読み込んだ。", "movie log saves and reloads")
+ 	check(game.log_entries[-1].contains("観終わった") and game.world.s.minute == start + Smalltalk.FILM_MINUTES[2] + 2, "movie completion survives reload")
+ 
+ 	setup(game, 550)
+-	await game._on_command("詩音、『ロッキー』を一緒に見よう")
+-	check(game.world.s.minute == 550 + Smalltalk.FILM_MINUTES[6] and game.log_entries[-1].contains("ロッキー"), "explicit catalog title overrides NPC favorite")
++	await game._on_command("詩音、『土曜日のリング』を一緒に見よう")
++	check(game.world.s.minute == 550 + Smalltalk.FILM_MINUTES[6] and game.log_entries[-1].contains("土曜日のリング"), "explicit catalog title overrides NPC favorite")
+ 
+ 	setup(game, 550, "台所")
+ 	game.world.s.grid_online = false
+@@ -80,10 +80,10 @@ func run() -> void:
+ 		await game._on_command("詩音、" + phrase)
+ 		check(game.world.s.minute == 550 + Smalltalk.FILM_MINUTES[2] and game.log_entries[-1].contains("観終わった"), "invite wording: " + phrase)
+ 
+-	for phrase in ["ロッキー見よっか、一緒に", "一緒に「ロッキー」観ませんか？", "ロッキーでも一緒に観よう"]:
++	for phrase in ["土曜日のリング見よっか、一緒に", "一緒に「土曜日のリング」観ませんか？", "土曜日のリングでも一緒に観よう"]:
+ 		setup(game, 550)
+ 		await game._on_command("詩音、" + phrase)
+-		check(game.world.s.minute == 550 + Smalltalk.FILM_MINUTES[6] and game.log_entries[-1].contains("ロッキー"), "title wording: " + phrase)
++		check(game.world.s.minute == 550 + Smalltalk.FILM_MINUTES[6] and game.log_entries[-1].contains("土曜日のリング"), "title wording: " + phrase)
+ 
+ 	for phrase in ["じゃあそれ観よっか", "それにしよう", "よし、それ見よう"]:
+ 		setup(game, 550)
 diff --git a/tests/test_item_actions149_39.gd b/tests/test_item_actions149_39.gd
 new file mode 100644
 index 0000000..91aa743
@@ -130853,6 +132404,57 @@ index 0000000..41fbc5b
 +++ b/tests/test_lair_member_ask149_35.gd.uid
 @@ -0,0 +1 @@
 +uid://c6pu01jdpcj2l
+diff --git a/tests/test_local_llm_dialogue.gd b/tests/test_local_llm_dialogue.gd
+index ca0c04c..14768ef 100644
+--- a/tests/test_local_llm_dialogue.gd
++++ b/tests/test_local_llm_dialogue.gd
+@@ -63,16 +63,16 @@ func run() -> void:
+ 	await game._on_command("私は古い怪獣映画が好きなんだ")
+ 	check(game.npc_memory.latest(0, "preference", 600).subject == "古い怪獣映画" and game.npc_memory.latest(1, "preference", 600).is_empty(), "disclosure is remembered only by the listener")
+ 
+-	await game._on_command("詩音、一緒に『ロッキー』を観よう")
+-	check(game.npc_memory.latest(0, "movie", int(game.world.s.minute)).subject == "ロッキー", "successful viewing persists a real event")
++	await game._on_command("詩音、一緒に『土曜日のリング』を観よう")
++	check(game.npc_memory.latest(0, "movie", int(game.world.s.minute)).subject == "土曜日のリング", "successful viewing persists a real event")
+ 	game.npc_memory.record(0, 700, "activity", "外出", "外に出ていた")
+ 	game.world.s.minute = 1100
+ 	await game._on_command("詩音、そういや昨日何してた？")
+ 	check(game.log_entries[-1].contains("昨日は外に出てた"), "yesterday answer uses the calendar day and actual NPC activity")
+ 	await game._on_command("詩音、昨日の映画どうだった？")
+-	check(game.log_entries[-1].contains("ロッキー"), "calendar-day recall uses a completed film")
++	check(game.log_entries[-1].contains("土曜日のリング"), "calendar-day recall uses a completed film")
+ 	await game._on_command("湊、昨日の映画どうだった？")
+-	check(not game.log_entries[-1].contains("ロッキー"), "unshared movie is invisible to another NPC")
++	check(not game.log_entries[-1].contains("土曜日のリング"), "unshared movie is invisible to another NPC")
+ 	await game._on_command("詩音、昨日何の映画見たっけ？")
+ 	await game._on_command("詩音、明日一緒に映画観ようよ")
+ 	var promise: Dictionary = game.npc_memory.latest(0, "promise", int(game.world.s.minute))
+@@ -83,7 +83,7 @@ func run() -> void:
+ 	check(not game.log_entries[-1].contains("つもり"), "past action is not a future schedule")
+ 	check(game._save() == "保存した。" and game._load() == "保存データを読み込んだ。", "typed journal and appointment save and load")
+ 	await game._on_command("詩音、映画の約束覚えてる？")
+-	check(game.log_entries[-1].contains("ロッキー"), "appointment restored after load")
++	check(game.log_entries[-1].contains("土曜日のリング"), "appointment restored after load")
+ 	await game._on_command("俺の好み覚えてる？")
+ 	check(game.log_entries[-1].contains("怪獣映画"), "explicitly disclosed preference survives save/load")
+ 	game.world.s.minute = int(promise.get("subject", "0"))
+@@ -100,14 +100,14 @@ func run() -> void:
+ 	game.observed_news = "PLAYER_ONLY_NEWS"
+ 	fake.next = '{"kind":"chat","value":"一緒にいると気が楽だよ。"}'
+ 	await game._on_command("詩音、俺のことどう思ってる？")
+-	check(game.log_entries[-1].contains("気が楽") and fake.payload["人物"]["プレイヤーとの関係"].contains("ロッキー") and not JSON.stringify(fake.payload).contains("PLAYER_ONLY_NEWS"), "relationship conversation uses shared history without sending player-only news")
++	check(game.log_entries[-1].contains("気が楽") and fake.payload["人物"]["プレイヤーとの関係"].contains("土曜日のリング") and not JSON.stringify(fake.payload).contains("PLAYER_ONLY_NEWS"), "relationship conversation uses shared history without sending player-only news")
+ 	check(game.world.s.household_members[0].location == "台所" and game.dialogue.partner == 0 and fake.payload["事実"]["自分の居場所"] == "台所", "model conversation preserves NPC location and continued conversation")
+ 	fake.next = '{"kind":"chat","value":"色が混ざって柔らかく見えるってこと。"}'
+ 	await game._on_command("詩音、さっきの話だけど、それってどういう意味？")
+ 	check(game.log_entries[-1].contains("柔らかく") and not fake.payload["_history"].is_empty(), "follow-up can use recent conversation")
+ 	fake.next = '{"kind":"query","value":"recent"}'
+ 	await game._on_command("詩音、最近なんか面白いことあった？")
+-	check(game.log_entries[-1].contains("ロッキー"), "classified recent event query uses confirmed shared history")
++	check(game.log_entries[-1].contains("土曜日のリング"), "classified recent event query uses confirmed shared history")
+ 	fake.next = '{"kind":"chat","value":"冷蔵庫にプリンが3個あるよ。"}'
+ 	await game._on_command("詩音、例のあれはどうなったのさ？")
+ 	check(not game.log_entries[-1].contains("プリン"), "generated stock claim suppressed")
 diff --git a/tests/test_meal_plan149_35.gd b/tests/test_meal_plan149_35.gd
 new file mode 100644
 index 0000000..8a5b274
@@ -131494,6 +133096,48 @@ index 0000000..0d06d68
 +++ b/tests/test_npc_life149_35.gd.uid
 @@ -0,0 +1 @@
 +uid://litrtaov1upn
+diff --git a/tests/test_npc_mind149_16.gd b/tests/test_npc_mind149_16.gd
+index 0dea64a..ea465ae 100644
+--- a/tests/test_npc_mind149_16.gd
++++ b/tests/test_npc_mind149_16.gd
+@@ -117,7 +117,7 @@ func run() -> void:
+ 	check(Mind.asks_stock("食べ物で好きなのある？") == "" and Mind.asks_stock("水はあと何日もつ？") == "water" and Mind.asks_stock("備蓄の食料って足りる？") == "food", "stock detection ignores preference questions")
+ 	check(Mind.reject_reason("買ってきたよ。", "", {}) == "completion_claim" and Mind.reject_reason("五個あるよ。", "", {"facts": {"家の状況": "食料は5.0人日分"}}) == "", "completion claims are rejected; matching kanji quantities are allowed")
+ 	check(Mind.reject_reason("今、俺のことどう思ってる？", "俺のことどう思ってる？", {}) == "echoed_question" and Mind.reject_reason("俺のこと？頼りにしてるよ。", "俺のことどう思ってる？", {}) == "", "echoing the question is rejected but answering it is not")
+-	check(Mind.reject_reason("最近『ナイブズ・アウト』を見返したよ。", "", {"facts": {}, "context": {"記憶": ["映画: ロッキー"]}}) == "invented_experience" and Mind.reject_reason("この前『ロッキー』を観たね。", "", {"facts": {}, "context": {"記憶": ["映画: ロッキー"]}}) == "" and Mind.reject_reason("『ナイブズ・アウト』が好きなんだ。", "", {"facts": {}, "context": {"人物": {"一番好きな映画": "『ナイブズ・アウト』"}}}) == "", "only recorded films can be described as watched")
++	check(Mind.reject_reason("最近『七通目の遺言状』を見返したよ。", "", {"facts": {}, "context": {"記憶": ["映画: 土曜日のリング"]}}) == "invented_experience" and Mind.reject_reason("この前『土曜日のリング』を観たね。", "", {"facts": {}, "context": {"記憶": ["映画: 土曜日のリング"]}}) == "" and Mind.reject_reason("『七通目の遺言状』が好きなんだ。", "", {"facts": {}, "context": {"人物": {"一番好きな映画": "『七通目の遺言状』"}}}) == "", "only recorded films can be described as watched")
+ 	check(Mind.reject_reason("6個あるよ。", "", {"facts": {"家の状況": "食料は5.0人日分"}}) == "unsupported_number", "unsupported numbers are rejected")
+ 
+ 	# --- Game actions stay with Godot; the model is not consulted.
+diff --git a/tests/test_npc_requests149_18.gd b/tests/test_npc_requests149_18.gd
+index 7ddd6be..c13e8e1 100644
+--- a/tests/test_npc_requests149_18.gd
++++ b/tests/test_npc_requests149_18.gd
+@@ -65,9 +65,9 @@ func run() -> void:
+ 		check(not Requests.valid(value), "invalid task rejected: " + value)
+ 	check(Model.parse('{"kind":"npc","value":"buy:water:3"}').get("value") == "buy:water:3", "parser accepts a validated request")
+ 	check(Model.parse('{"kind":"npc","value":"buy:gold"}').is_empty(), "parser rejects an unknown item")
+-	var long_story := "『リング』は呪いのビデオの話。観た人に一週間後に電話がかかってくる。主人公がその謎を追う。最後まで目が離せないんだ。"
++	var long_story := "『三軒目の留守電』は古い留守番電話の話。知らない声が毎晩一件ずつ増えていく。主人公がその声の主を探す。最後まで目が離せないんだ。"
+ 	var shortened := str(Model.parse(JSON.stringify({"kind":"chat","value":long_story})).get("value", ""))
+-	check(shortened == "『リング』は呪いのビデオの話。観た人に一週間後に電話がかかってくる。主人公がその謎を追う。", "long chat keeps the first three whole sentences")
++	check(shortened == "『三軒目の留守電』は古い留守番電話の話。知らない声が毎晩一件ずつ増えていく。主人公がその声の主を探す。", "long chat keeps the first three whole sentences")
+ 	check(Model.parse(JSON.stringify({"kind":"chat","value":"あ".repeat(130) + "。"})).is_empty(), "a single over-long sentence is still rejected")
+ 	check(Requests.canonical("buy:water:3") == "水を3本買ってきて" and Requests.canonical("go:コンビニ") == "一緒にコンビニに行こう", "canonical phrases")
+ 	check(Requests.shopping_answer("水を3本") == "水を3本買ってきて" and Requests.shopping_answer("食べ物かな") == "食料を買ってきて" and Requests.shopping_answer("なんでもいい").is_empty(), "shopping answer reads item and count")
+@@ -80,9 +80,9 @@ func run() -> void:
+ 	check(Mind.reject_reason("水10本と食料1ってるよ。", "いつ買ってきてくれるの？", {}) == "broken_text" and Mind.reject_reason("水は10本あるよ。", "水ある？", {"facts": {"x": "水10本"}}).is_empty(), "a garbled number is rejected, a normal one is not")
+ 
+ 	# --- Quoted titles must be grounded in the profile, record or player's words.
+-	var context := {"人物": {"一番好きな映画": "『リング』が好き。"}}
+-	check(Mind.reject_reason("『千と千尋の神隠し』が好き。", "好きな映画ある？", {"context": context}) == "unsupported_title", "invented favourite title is rejected")
+-	check(Mind.reject_reason("『リング』かな。じわじわ怖いのがいい。", "好きな映画ある？", {"context": context}).is_empty(), "profile title is accepted")
++	var context := {"人物": {"一番好きな映画": "『三軒目の留守電』が好き。"}}
++	check(Mind.reject_reason("『月見坂の湯けむり宿』が好き。", "好きな映画ある？", {"context": context}) == "unsupported_title", "invented favourite title is rejected")
++	check(Mind.reject_reason("『三軒目の留守電』かな。じわじわ怖いのがいい。", "好きな映画ある？", {"context": context}).is_empty(), "profile title is accepted")
+ 	check(Mind.reject_reason("『ローマの休日』、いいよね。", "『ローマの休日』って観た？", {"context": context}).is_empty(), "title the player named is accepted")
+ 
+ 	# --- Vague shopping request: the NPC asks what to buy, the answer becomes the order.
 diff --git a/tests/test_passing149_38.gd b/tests/test_passing149_38.gd
 new file mode 100644
 index 0000000..6b9b019
